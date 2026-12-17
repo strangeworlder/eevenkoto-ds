@@ -1,4 +1,4 @@
-# @eevenkoto/core — API & Contract Reference (v0.17.0)
+# @eevenkoto/core — API & Contract Reference (v0.17.1)
 
 > Offline API reference shipped inside `@eevenkoto/core`. Start with [llms.txt](../llms.txt) for rules and the quick chooser, and see [recipes.md](./recipes.md) for composition recipes and vocabulary.
 

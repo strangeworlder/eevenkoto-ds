@@ -219,27 +219,13 @@
   border-radius: 0;
 }
 
-.eevenkoto-property-list--grid .eevenkoto-property__label,
+.eevenkoto-property-list--grid .eevenkoto-property[hidden],
 .eevenkoto-property-list--cards .eevenkoto-property[hidden] {
   display: none;
 }
 
-.eevenkoto-property--span-full {
-  grid-column: 1 / -1;
-}
-
-.eevenkoto-property--emphasized {
-  --eevenkoto-property-card-bg: var(--eevenkoto-color-surface-raised);
-  --eevenkoto-property-card-border-color: var(--eevenkoto-color-boundary-strong);
-
-  padding: var(--eevenkoto-space-3);
-  background: var(--_eevenkoto-property-card-bg);
-  border-block: var(--eevenkoto-line-width-md) solid var(--_eevenkoto-property-emphasis-border-color);
-  border-inline: var(--eevenkoto-line-width-sm) solid var(--_eevenkoto-property-card-border-color);
-  border-radius: 0;
-}
-
-.eevenkoto-property__label {
+.eevenkoto-property-list--grid .eevenkoto-property__label,
+.eevenkoto-property-list--cards .eevenkoto-property__label {
   font-family: var(--eevenkoto-font-serif);
   font-size: var(--eevenkoto-font-size-caption);
   letter-spacing: 0.06em;

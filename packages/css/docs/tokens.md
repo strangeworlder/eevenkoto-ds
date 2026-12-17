@@ -1,4 +1,4 @@
-# @eevenkoto/css — Tokens, Typography & Minimum-Class Defaults (v0.17.0)
+# @eevenkoto/css — Tokens, Typography & Minimum-Class Defaults (v0.17.1)
 
 > Offline token & typography guide shipped inside `@eevenkoto/css`. Start with [llms.txt](../llms.txt) for the quick chooser, [components.md](./components.md) for component stylesheets & override hooks, and [recipes.md](./recipes.md) for composition recipes.
 

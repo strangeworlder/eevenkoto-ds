@@ -1,4 +1,4 @@
-# @eevenkoto/html — Composition Recipes, Scope & Vocabulary (v0.17.0)
+# @eevenkoto/html — Composition Recipes, Scope & Vocabulary (v0.17.1)
 
 > Offline patterns & decisions shipped inside `@eevenkoto/html`. Start with [llms.txt](../llms.txt) for rules and the quick chooser.
 

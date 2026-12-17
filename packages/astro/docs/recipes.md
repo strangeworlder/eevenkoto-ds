@@ -1,4 +1,4 @@
-# @eevenkoto/astro — Composition Recipes, Scope & Vocabulary (v0.17.0)
+# @eevenkoto/astro — Composition Recipes, Scope & Vocabulary (v0.17.1)
 
 > Offline patterns & decisions shipped inside `@eevenkoto/astro`. Start with [llms.txt](../llms.txt) for rules and the quick chooser.
 

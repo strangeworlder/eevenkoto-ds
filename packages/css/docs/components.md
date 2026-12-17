@@ -1,4 +1,4 @@
-# @eevenkoto/css — Component Reference (v0.17.0)
+# @eevenkoto/css — Component Reference (v0.17.1)
 
 > Offline reference shipped inside `@eevenkoto/css`. Start with [llms.txt](../llms.txt) for rules and the quick chooser, and see [recipes.md](./recipes.md) for composition recipes.
 

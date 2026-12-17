@@ -1,4 +1,4 @@
-# @eevenkoto/vue — Composition Recipes, Scope & Vocabulary (v0.17.0)
+# @eevenkoto/vue — Composition Recipes, Scope & Vocabulary (v0.17.1)
 
 > Offline patterns & decisions shipped inside `@eevenkoto/vue`. Start with [llms.txt](../llms.txt) for rules and the quick chooser.
 

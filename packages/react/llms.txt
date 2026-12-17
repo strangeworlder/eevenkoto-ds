@@ -1,4 +1,4 @@
-# @eevenkoto/react — Consumer & Agent Guide (v0.17.0)
+# @eevenkoto/react — Consumer & Agent Guide (v0.17.1)
 
 > Offline usage instructions shipped directly inside this npm package. Do not hand-edit — generated from the Eevenkoto DS sources of truth (`npm run generate:llms`).
 

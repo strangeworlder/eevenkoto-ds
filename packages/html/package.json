@@ -1,6 +1,6 @@
 {
   "name": "@eevenkoto/html",
-  "version": "0.17.0",
+  "version": "0.17.1",
   "description": "Eevenkoto vanilla HTML renderers (canonical markup API)",
   "type": "module",
   "files": [
@@ -28,10 +28,10 @@
     "dev": "tsup --watch"
   },
   "dependencies": {
-    "@eevenkoto/core": "0.17.0"
+    "@eevenkoto/core": "0.17.1"
   },
   "peerDependencies": {
-    "@eevenkoto/css": "0.17.0"
+    "@eevenkoto/css": "0.17.1"
   },
   "peerDependenciesMeta": {
     "@eevenkoto/css": {

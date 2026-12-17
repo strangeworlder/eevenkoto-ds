@@ -2,7 +2,15 @@
 
 All notable changes to the `@eevenkoto/*` packages are documented here.
 
-Published package version is **0.17.0**.
+Published package version is **0.17.1**.
+
+## 0.17.1
+
+Patch release fixing `PropertyList` CSS selector scoping and `[hidden]` visibility in `@eevenkoto/css`.
+
+### Fixed
+
+- **`Property` / `PropertyList` (`@eevenkoto/css`):** Fixed a selector corruption in `packages/css/core/atoms/property.css` where `.eevenkoto-property-list--grid .eevenkoto-property__label` was accidentally paired with `display: none` (hiding all `<dt>` labels in `layout="grid"`), `.eevenkoto-property__label` lost its `--grid` / `--cards` scoping (leaking tracked uppercase serif caption styling into `inline`, `divided`, and `stacked` layouts), and `.eevenkoto-property--span-full` / `.eevenkoto-property--emphasized` rules were duplicated. Scoped `.eevenkoto-property[hidden] { display: none; }` cleanly for `--grid` and `--cards`, restored `--grid` / `--cards` label typography scoping, and added Storybook `play` assertions for `Default`, `Grid`, and `HiddenItemsInGridAndCards`.
 
 ## 0.17.0
 

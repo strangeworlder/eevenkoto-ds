@@ -1,5 +1,6 @@
 // apps/storybook/src/core/molecules/PropertyList/PropertyList.stories.ts
 import type { Meta, StoryObj } from '@storybook/html-vite';
+import { expect } from 'storybook/test';
 import '@eevenkoto/css/property.css';
 import { renderPropertyList, type PropertyListProps } from '@eevenkoto/html';
 
@@ -52,6 +53,18 @@ export const Default: Story = {
       { label: 'Speed', value: '12 m' },
     ],
   },
+  play: async ({ canvasElement }) => {
+    const labels = canvasElement.querySelectorAll<HTMLElement>('.eevenkoto-property__label');
+    const values = canvasElement.querySelectorAll<HTMLElement>('.eevenkoto-property__value');
+    expect(labels.length).toBe(4);
+    labels.forEach((label, index) => {
+      const labelStyle = getComputedStyle(label);
+      const valueStyle = getComputedStyle(values[index]!);
+      expect(labelStyle.display).not.toBe('none');
+      expect(labelStyle.textTransform).toBe('none');
+      expect(labelStyle.fontFamily).toBe(valueStyle.fontFamily);
+    });
+  },
 };
 
 export const FinnishVitals: Story = {
@@ -88,6 +101,22 @@ export const Grid: Story = {
       { label: 'Komponentit', value: 'Ä, E' },
       { label: 'Kesto', value: 'Keskittyminen, enintään 1 min' },
     ],
+  },
+  play: async ({ canvasElement }) => {
+    const list = canvasElement.querySelector<HTMLElement>('.eevenkoto-property-list--grid');
+    const labels = canvasElement.querySelectorAll<HTMLElement>('.eevenkoto-property__label');
+    const values = canvasElement.querySelectorAll<HTMLElement>('.eevenkoto-property__value');
+    expect(list).not.toBeNull();
+    expect(getComputedStyle(list!).display).toBe('grid');
+    expect(labels.length).toBe(4);
+    labels.forEach((label, index) => {
+      const labelStyle = getComputedStyle(label);
+      const valueStyle = getComputedStyle(values[index]!);
+      expect(labelStyle.display).not.toBe('none');
+      expect(label.getBoundingClientRect().height).toBeGreaterThan(0);
+      expect(labelStyle.textTransform).toBe('uppercase');
+      expect(labelStyle.fontFamily).not.toBe(valueStyle.fontFamily);
+    });
   },
 };
 
@@ -147,5 +176,48 @@ export const EmphasizedMixedGrid: Story = {
       { label: 'Syntymänimi', value: 'Aurelia', emphasized: true },
       { label: 'Kutsumanimi', value: 'Relia' },
     ],
+  },
+};
+
+export const HiddenItemsInGridAndCards: Story = {
+  name: 'Hidden items (grid & cards)',
+  render: () =>
+    `<div style="display:flex;flex-direction:column;gap:var(--eevenkoto-space-4)">` +
+    renderPropertyList({
+      layout: 'grid',
+      columns: 2,
+      items: [
+        { label: 'Näkyvä otsikko', value: 'Näkyvä arvo' },
+        { label: 'Piilotettu otsikko', value: 'Piilotettu arvo', hidden: true },
+      ],
+    }) +
+    renderPropertyList({
+      layout: 'cards',
+      columns: 2,
+      items: [
+        { label: 'Näkyvä kortti', value: 'Näkyvä arvo' },
+        { label: 'Piilotettu kortti', value: 'Piilotettu arvo', hidden: true },
+      ],
+    }) +
+    `</div>`,
+  play: async ({ canvasElement }) => {
+    const visibleItems = canvasElement.querySelectorAll<HTMLElement>(
+      '.eevenkoto-property:not([hidden])',
+    );
+    const hiddenItems = canvasElement.querySelectorAll<HTMLElement>('.eevenkoto-property[hidden]');
+    expect(visibleItems.length).toBe(2);
+    expect(hiddenItems.length).toBe(2);
+
+    visibleItems.forEach((item) => {
+      const label = item.querySelector<HTMLElement>('.eevenkoto-property__label');
+      expect(label).not.toBeNull();
+      expect(getComputedStyle(item).display).not.toBe('none');
+      expect(getComputedStyle(label!).display).not.toBe('none');
+      expect(label!.getBoundingClientRect().height).toBeGreaterThan(0);
+    });
+
+    hiddenItems.forEach((item) => {
+      expect(getComputedStyle(item).display).toBe('none');
+    });
   },
 };
