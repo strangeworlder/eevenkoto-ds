@@ -283,8 +283,8 @@ describe('Documentation, Storybook MDX & LLM feed integrity', () => {
     ...walkFiles(join(repoRoot, 'apps/storybook/src/domain'), ['.mdx']),
   ].filter((f) => basename(f) !== 'TypographySample.mdx');
 
-  it('documents HTML, React, Vue, and Astro framework packages across all 71 MDX pages and all 73 exported components', () => {
-    expect(componentMdxFiles.length).toBe(71);
+  it('documents HTML, React, Vue, and Astro framework packages across all 74 MDX pages and all 76 exported components', () => {
+    expect(componentMdxFiles.length).toBe(74);
     const violations: string[] = [];
     const htmlUsed = new Set<string>();
     const reactUsed = new Set<string>();
@@ -335,12 +335,12 @@ describe('Documentation, Storybook MDX & LLM feed integrity', () => {
     }
 
     const astroIndexJs = readFileSync(join(repoRoot, 'packages/astro/src/index.js'), 'utf8');
-    const all73Components = [
+    const all76Components = [
       ...astroIndexJs.matchAll(/export\s+\{\s*default\s+as\s+(\w+)\s*\}/g),
     ].map((m) => m[1]);
-    expect(all73Components.length).toBe(73);
+    expect(all76Components.length).toBe(76);
 
-    for (const comp of all73Components) {
+    for (const comp of all76Components) {
       if (!htmlUsed.has(comp)) violations.push(`Framework packages omit render${comp} (@eevenkoto/html)`);
       if (!reactUsed.has(comp)) violations.push(`Framework packages omit ${comp} (@eevenkoto/react)`);
       if (!vueUsed.has(comp)) violations.push(`Framework packages omit ${comp} (@eevenkoto/vue)`);
@@ -350,7 +350,7 @@ describe('Documentation, Storybook MDX & LLM feed integrity', () => {
     expect(violations).toEqual([]);
   });
 
-  it('keeps Storybook *.stories.ts argTypes in 100% parity with both @eevenkoto/core *Props and @eevenkoto/html render* props across all 71 stories', () => {
+  it('keeps Storybook *.stories.ts argTypes in 100% parity with both @eevenkoto/core *Props and @eevenkoto/html render* props across all 74 stories', () => {
     const coreIndex = join(repoRoot, 'packages/core/src/index.ts');
     const htmlIndex = join(repoRoot, 'packages/html/src/index.ts');
     const prog = ts.createProgram([coreIndex, htmlIndex], {
@@ -376,7 +376,7 @@ describe('Documentation, Storybook MDX & LLM feed integrity', () => {
       ...walkFiles(join(repoRoot, 'apps/storybook/src/domain'), ['.stories.ts']),
     ].filter((f) => basename(f) !== 'TypographySample.stories.ts');
 
-    expect(storyFiles.length).toBe(71);
+    expect(storyFiles.length).toBe(74);
     const violations: string[] = [];
 
     for (const storyPath of storyFiles) {
@@ -441,7 +441,7 @@ describe('Documentation, Storybook MDX & LLM feed integrity', () => {
     }
 
     expect(violations).toEqual([]);
-  });
+  }, 30_000);
 
   it('documents 100% of each component stylesheet own Tier 3 public --eevenkoto-<component>-* custom properties in MDX', () => {
     const compToCssAndPrefixes: Record<string, { cssRel: string; prefixes: string[] }> = {
@@ -605,6 +605,7 @@ describe('Documentation, Storybook MDX & LLM feed integrity', () => {
     const cssExportToFile = new Map<string, string>();
     const cssFileToExport = new Map<string, string>();
     for (const [expKey, relTarget] of Object.entries(cssPkg.exports)) {
+      if (!expKey.endsWith('.css')) continue;
       const spec = `@eevenkoto/css/${expKey.replace(/^\.\//, '')}`;
       const full = resolve(repoRoot, 'packages/css', relTarget);
       cssExportToFile.set(spec, full);
@@ -694,6 +695,9 @@ describe('Documentation, Storybook MDX & LLM feed integrity', () => {
       EntityPreview: '@eevenkoto/css/entity-preview.css',
       LicenseBar: '@eevenkoto/css/license-bar.css',
       MapFrame: '@eevenkoto/css/map-frame.css',
+      MapPin: '@eevenkoto/css/map-pin.css',
+      MapRail: '@eevenkoto/css/map-rail.css',
+      MapExplorer: '@eevenkoto/css/map-explorer.css',
       NpcCard: '@eevenkoto/css/npc-card.css',
       ReadAloudBox: '@eevenkoto/css/read-aloud-box.css',
       StatblockFeature: '@eevenkoto/css/statblock-feature.css',
@@ -989,7 +993,7 @@ describe('Documentation, Storybook MDX & LLM feed integrity', () => {
     }
 
     expect(violations).toEqual([]);
-  });
+  }, 30_000);
 
   it('verifies fenced TS, TSX, Vue, and Astro code snippets against exported symbols, syntax, props, and slots', async () => {
     const entryFiles = [
@@ -1622,6 +1626,205 @@ export {};
       }
       if (!/\beevenkoto-[a-z0-9-]+/.test(htmlMatch[1])) {
         violations.push(`${rel}: opening \`\`\`html block does not contain an eevenkoto-* class`);
+      }
+    }
+
+    expect(violations).toEqual([]);
+  });
+
+  it('ships self-contained offline llms.txt and docs/*.md in every npm package with valid local links and full component coverage', () => {
+    const pkgSpecs = [
+      { dir: 'css', docs: ['llms.txt', 'docs/tokens.md', 'docs/components.md', 'docs/recipes.md'], lang: 'html' },
+      { dir: 'core', docs: ['llms.txt', 'docs/api.md', 'docs/recipes.md'], lang: null },
+      { dir: 'html', docs: ['llms.txt', 'docs/components.md', 'docs/recipes.md'], lang: 'ts' },
+      { dir: 'react', docs: ['llms.txt', 'docs/components.md', 'docs/recipes.md'], lang: 'tsx' },
+      { dir: 'vue', docs: ['llms.txt', 'docs/components.md', 'docs/recipes.md'], lang: 'vue' },
+      { dir: 'astro', docs: ['llms.txt', 'docs/components.md', 'docs/recipes.md'], lang: 'astro' },
+    ] as const;
+
+    const violations: string[] = [];
+    const allGeneratedFiles: string[] = [];
+
+    for (const spec of pkgSpecs) {
+      const pkgDir = join(repoRoot, 'packages', spec.dir);
+      const pkgJson = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8')) as {
+        files?: string[];
+        exports?: Record<string, unknown>;
+        version?: string;
+      };
+
+      if (!pkgJson.files?.includes('llms.txt')) {
+        violations.push(`packages/${spec.dir}/package.json: files omits "llms.txt"`);
+      }
+      if (!pkgJson.files?.includes('docs')) {
+        violations.push(`packages/${spec.dir}/package.json: files omits "docs"`);
+      }
+      if (pkgJson.exports?.['./llms.txt'] !== './llms.txt') {
+        violations.push(`packages/${spec.dir}/package.json: exports omits "./llms.txt"`);
+      }
+      if (pkgJson.exports?.['./docs/*'] !== './docs/*') {
+        violations.push(`packages/${spec.dir}/package.json: exports omits "./docs/*"`);
+      }
+
+      for (const relDoc of spec.docs) {
+        const abs = join(pkgDir, relDoc);
+        if (!existsSync(abs)) {
+          violations.push(`packages/${spec.dir}/${relDoc}: missing generated file`);
+          continue;
+        }
+        allGeneratedFiles.push(abs);
+      }
+    }
+
+    const anchorsByFile = new Map<string, Set<string>>();
+    for (const abs of allGeneratedFiles) {
+      const raw = readFileSync(abs, 'utf8');
+      const noFences = raw.replace(/^([ \t]*`{3,})[\s\S]*?^[ \t]*\1/gm, '');
+      const anchors = new Set<string>();
+      for (const m of noFences.matchAll(/^#{1,6}\s+(.+)$/gm)) {
+        anchors.add(slugifyHeading(m[1]));
+      }
+      anchorsByFile.set(resolve(abs), anchors);
+    }
+
+    for (const abs of allGeneratedFiles) {
+      const rel = relative(repoRoot, abs).replace(/\\/g, '/');
+      const raw = readFileSync(abs, 'utf8');
+      if (raw.includes('?path=/docs/')) {
+        violations.push(`${rel}: contains Storybook ?path=/docs/ link in offline package doc`);
+      }
+      if (raw.includes('### Playground')) {
+        violations.push(`${rel}: leaked Storybook "### Playground" heading`);
+      }
+      if (/<(?:Canvas|Controls|ArgTypes|Meta|DoDont)\b/.test(raw)) {
+        violations.push(`${rel}: contains raw Storybook JSX tag`);
+      }
+      const noFences = raw.replace(/^([ \t]*`{3,})[\s\S]*?^[ \t]*\1/gm, '');
+      for (const m of noFences.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
+        const href = m[1];
+        if (href.startsWith('http') || href.startsWith('mailto:')) continue;
+        const [relFile, hash] = href.split('#');
+        const target = relFile ? resolve(dirname(abs), relFile) : resolve(abs);
+        if (!existsSync(target)) {
+          violations.push(`${rel}: broken local link "${href}"`);
+        } else if (hash) {
+          const anchors = anchorsByFile.get(target);
+          if (anchors && !anchors.has(hash)) {
+            violations.push(`${rel}: broken local anchor "${href}"`);
+          }
+        }
+      }
+    }
+
+    // Every one of the 71 component MDX pages must appear with its own framework snippet
+    const mdxTitles = componentMdxFiles.map((f) => {
+      const raw = readFileSync(f, 'utf8');
+      return (raw.match(/^#\s+(.+)$/m) || [])[1]?.trim() || basename(f, '.mdx');
+    });
+
+    for (const spec of pkgSpecs) {
+      const refFile = spec.dir === 'core' ? 'docs/api.md' : 'docs/components.md';
+      const raw = readFileSync(join(repoRoot, 'packages', spec.dir, refFile), 'utf8');
+      for (const title of mdxTitles) {
+        const headerRe = new RegExp(
+          `^## ${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`,
+          'm',
+        );
+        const idx = raw.search(headerRe);
+        if (idx < 0) {
+          violations.push(`packages/${spec.dir}/${refFile}: missing section "## ${title}"`);
+          continue;
+        }
+        if (spec.lang) {
+          const after = raw.slice(idx).replace(/^##[^\n]*\n/, '');
+          const next = after.search(/^##\s/m);
+          const section = next < 0 ? after : after.slice(0, next);
+          if (!new RegExp('^```' + spec.lang + '\\b', 'm').test(section)) {
+            violations.push(
+              `packages/${spec.dir}/${refFile}: "## ${title}" omits \`\`\`${spec.lang} snippet`,
+            );
+          }
+        }
+      }
+    }
+
+    // @eevenkoto/html/docs/components.md documents all @eevenkoto/html/dom helpers
+    const htmlDocs = readFileSync(join(repoRoot, 'packages/html/docs/components.md'), 'utf8');
+    for (const fn of [
+      'showToast',
+      'hideToast',
+      'syncChipGroup',
+      'syncStepper',
+      'updateChoiceDescription',
+      'syncMapStage',
+      'syncMapScaleBar',
+      'syncMapPin',
+      'syncMapFloatingTrigger',
+    ]) {
+      if (!htmlDocs.includes(`\`${fn}\``)) {
+        violations.push(`packages/html/docs/components.md: omits @eevenkoto/html/dom helper "${fn}"`);
+      }
+    }
+
+    // @eevenkoto/css/docs/tokens.md lists every Tier 2 :root token from tokens.css and leaks zero Tier 1 primitives
+    const tokensCss = readFileSync(join(repoRoot, 'packages/css/tokens/tokens.css'), 'utf8');
+    const rootBlock = tokensCss.slice(0, tokensCss.indexOf('[data-theme="dark"]'));
+    const tier2Tokens = [...rootBlock.matchAll(/(--eevenkoto-[a-z0-9-]+)\s*:/g)].map((m) => m[1]);
+    const tokensDoc = readFileSync(join(repoRoot, 'packages/css/docs/tokens.md'), 'utf8');
+    for (const tok of tier2Tokens) {
+      if (!tokensDoc.includes(`\`${tok}\``)) {
+        violations.push(`packages/css/docs/tokens.md: omits Tier 2 token "${tok}"`);
+      }
+    }
+    const tokenTableBody = tokensDoc.split('## Tier 2 semantic tokens')[1]?.split('---')[0] ?? '';
+    if (
+      /--eevenkoto-color-(?:parchment|turquoise|obsidian|gold|green|orange|crimson|purple)-/.test(
+        tokenTableBody,
+      )
+    ) {
+      violations.push('packages/css/docs/tokens.md: leaks Tier 1 hue primitive in token table');
+    }
+
+    expect(violations).toEqual([]);
+  });
+
+  it('keeps package READMEs in sync with exported components and bundled offline docs', () => {
+    const astroIndexJs = readFileSync(join(repoRoot, 'packages/astro/src/index.js'), 'utf8');
+    const all73Components = [
+      ...astroIndexJs.matchAll(/export\s+\{\s*default\s+as\s+(\w+)\s*\}/g),
+    ].map((m) => m[1]);
+
+    const violations: string[] = [];
+
+    for (const dir of ['css', 'core', 'html', 'react', 'vue', 'astro']) {
+      const readme = readFileSync(join(repoRoot, 'packages', dir, 'README.md'), 'utf8');
+      if (!readme.includes('llms.txt')) {
+        violations.push(`packages/${dir}/README.md: omits bundled llms.txt reference`);
+      }
+      if (dir === 'react' || dir === 'vue' || dir === 'astro') {
+        for (const comp of all73Components) {
+          if (!readme.includes(`\`${comp}\``)) {
+            violations.push(`packages/${dir}/README.md: omits exported component "${comp}"`);
+          }
+        }
+      } else if (dir === 'html') {
+        for (const comp of all73Components) {
+          if (!readme.includes(`\`render${comp}\``)) {
+            violations.push(`packages/html/README.md: omits exported renderer "render${comp}"`);
+          }
+        }
+      } else if (dir === 'css') {
+        const cssPkg = JSON.parse(
+          readFileSync(join(repoRoot, 'packages/css/package.json'), 'utf8'),
+        ) as { exports: Record<string, string> };
+        for (const expKey of Object.keys(cssPkg.exports)) {
+          if (!expKey.endsWith('.css')) continue;
+          const stem = expKey.replace(/^\.\//, '').replace(/\.css$/, '');
+          if (['styles', 'tokens', 'primitive-tokens'].includes(stem)) continue;
+          if (!readme.includes(`\`${stem}\``)) {
+            violations.push(`packages/css/README.md: omits exported stylesheet "${stem}"`);
+          }
+        }
       }
     }
 

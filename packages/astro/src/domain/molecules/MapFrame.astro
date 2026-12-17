@@ -1,5 +1,15 @@
 ---
-import { mapFrameClassNames, type MapFrameProps } from '@eevenkoto/core';
+import {
+  mapFrameActionsClassNames,
+  mapFrameCaptionClassNames,
+  mapFrameClassNames,
+  mapFrameFooterClassNames,
+  mapFrameHeaderClassNames,
+  mapFrameHeaderMetaClassNames,
+  mapFrameInsetClassNames,
+  mapFrameViewportClassNames,
+  type MapFrameProps,
+} from '@eevenkoto/core';
 
 export interface Props extends MapFrameProps {
   class?: string;
@@ -16,33 +26,73 @@ const {
   alt,
   caption,
   captionHtml,
+  actionsHtml,
+  insetHtml,
+  footerHtml,
+  interactive,
   class: classProp,
   className,
   ...rest
 } = Astro.props;
-const classes = [mapFrameClassNames(), classProp, className].filter(Boolean).join(' ');
+const classes = [mapFrameClassNames({ interactive }), classProp, className]
+  .filter(Boolean)
+  .join(' ');
 const hasSlot = Astro.slots.has('default');
+const hasActionsSlot = Astro.slots.has('actions');
+const hasInsetSlot = Astro.slots.has('inset');
+const hasFooterSlot = Astro.slots.has('footer');
+const hasMeta = Boolean(title || scale);
+const hasActions = hasActionsSlot || Boolean(actionsHtml);
+const hasInset = hasInsetSlot || Boolean(insetHtml);
+const hasFooter = hasFooterSlot || Boolean(footerHtml);
 const hasCaption = captionHtml !== undefined ? Boolean(captionHtml) : Boolean(caption);
 ---
 <figure id={id} class={classes} {...rest}>
-  {title || scale ? (
-    <div class="eevenkoto-map-frame__header">
-      {title ? <span class="eevenkoto-map-frame__title">{title}</span> : null}
-      {scale ? <span class="eevenkoto-map-frame__scale">{scale}</span> : null}
+  {hasMeta || hasActions ? (
+    <div class={mapFrameHeaderClassNames()}>
+      {hasMeta ? (
+        <div class={mapFrameHeaderMetaClassNames()}>
+          {title ? <span class="eevenkoto-map-frame__title">{title}</span> : null}
+          {scale ? <span class="eevenkoto-map-frame__scale">{scale}</span> : null}
+        </div>
+      ) : null}
+      {hasActions ? (
+        hasActionsSlot ? (
+          <div class={mapFrameActionsClassNames()}><slot name="actions" /></div>
+        ) : (
+          <div class={mapFrameActionsClassNames()} set:html={actionsHtml} />
+        )
+      ) : null}
     </div>
   ) : null}
-  {hasSlot ? (
-    <div class="eevenkoto-map-frame__viewport"><slot /></div>
-  ) : svgHtml !== undefined ? (
-    <div class="eevenkoto-map-frame__viewport" set:html={svgHtml} />
-  ) : (
-    <div class="eevenkoto-map-frame__viewport">{src ? <img src={src} alt={alt ?? ''} /> : null}</div>
-  )}
+  <div class={mapFrameViewportClassNames()}>
+    {hasSlot ? (
+      <slot />
+    ) : svgHtml !== undefined ? (
+      <Fragment set:html={svgHtml} />
+    ) : src ? (
+      <img src={src} alt={alt ?? ''} />
+    ) : null}
+    {hasInset ? (
+      hasInsetSlot ? (
+        <div class={mapFrameInsetClassNames()}><slot name="inset" /></div>
+      ) : (
+        <div class={mapFrameInsetClassNames()} set:html={insetHtml} />
+      )
+    ) : null}
+  </div>
+  {hasFooter ? (
+    hasFooterSlot ? (
+      <div class={mapFrameFooterClassNames()}><slot name="footer" /></div>
+    ) : (
+      <div class={mapFrameFooterClassNames()} set:html={footerHtml} />
+    )
+  ) : null}
   {hasCaption ? (
     captionHtml !== undefined ? (
-      <figcaption class="eevenkoto-map-frame__caption" set:html={captionHtml} />
+      <figcaption class={mapFrameCaptionClassNames()} set:html={captionHtml} />
     ) : (
-      <figcaption class="eevenkoto-map-frame__caption">{caption}</figcaption>
+      <figcaption class={mapFrameCaptionClassNames()}>{caption}</figcaption>
     )
   ) : null}
 </figure>

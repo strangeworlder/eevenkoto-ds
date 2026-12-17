@@ -1,0 +1,128 @@
+---
+import {
+  mapRailActiveLabelClassNames,
+  mapRailActiveNameClassNames,
+  mapRailCardClassNames,
+  mapRailClassNames,
+  mapRailFloatingClassNames,
+  mapRailTriggerClassNames,
+  mapRailViewportClassNames,
+  type MapAttributes,
+  type MapRailProps,
+} from '@eevenkoto/core';
+import Icon from '../../core/atoms/Icon.astro';
+
+export interface Props extends MapRailProps {
+  class?: string;
+  className?: string;
+  [key: string]: unknown;
+}
+
+const {
+  id,
+  label = 'Map navigation',
+  title,
+  activeLabel,
+  activeName,
+  variant = 'rail',
+  visible = false,
+  openLabel = 'Open map',
+  svgHtml,
+  actionsHtml,
+  footerHtml,
+  triggerAttributes,
+  activeLabelAttributes,
+  activeNameAttributes,
+  class: classProp,
+  className,
+  ...rest
+} = Astro.props;
+
+const cleanAttrs = (attrs?: MapAttributes): Record<string, string | boolean> => {
+  const out: Record<string, string | boolean> = {};
+  for (const [k, v] of Object.entries(attrs ?? {})) {
+    if (v !== undefined && v !== false) out[k] = v;
+  }
+  return out;
+};
+
+const classes = [mapRailClassNames({ variant, visible }), classProp, className]
+  .filter(Boolean)
+  .join(' ');
+const hasSlot = Astro.slots.has('default');
+const hasActionsSlot = Astro.slots.has('actions');
+const hasFooterSlot = Astro.slots.has('footer');
+const hasActiveLabel = Boolean(activeLabel || activeLabelAttributes);
+const hasRailActiveName = Boolean(activeName || activeNameAttributes);
+const labelAttrs = cleanAttrs(activeLabelAttributes);
+const nameAttrs = cleanAttrs(activeNameAttributes);
+const triggerAttrs = cleanAttrs(triggerAttributes);
+---
+<nav
+  id={id}
+  class={classes}
+  aria-label={label}
+  data-visible={variant !== 'rail' ? (visible ? 'true' : 'false') : undefined}
+  {...rest}
+>
+  {variant !== 'floating' ? (
+    <div class={mapRailCardClassNames()}>
+      {title ? (
+        <div class="eevenkoto-map-rail__header">
+          <p class="eevenkoto-map-rail__title">{title}</p>
+        </div>
+      ) : null}
+      {hasActiveLabel || hasRailActiveName ? (
+        <div class="eevenkoto-map-rail__status">
+          <span class="eevenkoto-map-rail__pip" aria-hidden="true"></span>
+          <div class="eevenkoto-map-rail__status-copy">
+            {hasActiveLabel ? (
+              <span class={mapRailActiveLabelClassNames()} {...labelAttrs}>{activeLabel ?? ''}</span>
+            ) : null}
+            {hasRailActiveName ? (
+              <span class={mapRailActiveNameClassNames()} {...nameAttrs}>{activeName ?? ''}</span>
+            ) : null}
+          </div>
+        </div>
+      ) : null}
+      {hasSlot ? (
+        <div class={mapRailViewportClassNames()}><slot /></div>
+      ) : svgHtml !== undefined ? (
+        <div class={mapRailViewportClassNames()} set:html={svgHtml} />
+      ) : null}
+      {hasActionsSlot ? (
+        <div class="eevenkoto-map-rail__actions"><slot name="actions" /></div>
+      ) : actionsHtml ? (
+        <div class="eevenkoto-map-rail__actions" set:html={actionsHtml} />
+      ) : null}
+      {hasFooterSlot ? (
+        <div class="eevenkoto-map-rail__footer"><slot name="footer" /></div>
+      ) : footerHtml ? (
+        <div class="eevenkoto-map-rail__footer" set:html={footerHtml} />
+      ) : null}
+    </div>
+  ) : null}
+  {variant !== 'rail' ? (
+    <div class={mapRailFloatingClassNames()}>
+      <button
+        type="button"
+        class={mapRailTriggerClassNames()}
+        data-visible={visible ? 'true' : 'false'}
+        {...triggerAttrs}
+      >
+        <span class="eevenkoto-map-rail__trigger-stub" aria-hidden="true">
+          <Icon name="pin" size="sm" />
+        </span>
+        <span class="eevenkoto-map-rail__trigger-body">
+          {hasActiveLabel ? (
+            <span class={mapRailActiveLabelClassNames()} {...labelAttrs}>{activeLabel ?? ''}</span>
+          ) : null}
+          <span class={mapRailActiveNameClassNames()} {...nameAttrs}>{activeName || openLabel}</span>
+        </span>
+        <span class="eevenkoto-map-rail__trigger-cue" aria-hidden="true">
+          <Icon name="arrow-right" size="sm" />
+        </span>
+      </button>
+    </div>
+  ) : null}
+</nav>

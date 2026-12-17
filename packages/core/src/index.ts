@@ -627,7 +627,75 @@ export {
 
 export { type NpcCardGridProps, npcCardGridClassNames } from './domain/organisms/npcCardGrid';
 
-export { type MapFrameProps, mapFrameClassNames } from './domain/molecules/mapFrame';
+export {
+  type MapAttributes,
+  type MapFrameProps,
+  type MapFrameClassNameProps,
+  mapFrameClassNames,
+  mapFrameHeaderClassNames,
+  mapFrameHeaderMetaClassNames,
+  mapFrameActionsClassNames,
+  mapFrameViewportClassNames,
+  mapFrameInsetClassNames,
+  mapFrameFooterClassNames,
+  mapFrameCaptionClassNames,
+} from './domain/molecules/mapFrame';
+
+export {
+  MAP_PIN_SHAPES,
+  mapPinShapePaths,
+  getMapPinShapeGeometry,
+  type MapPinShape,
+  type MapPinShapeGeometry,
+} from './tokens/mapPinShapes';
+
+export {
+  type MapPinTone,
+  type MapPinVariant,
+  type MapPinSize,
+  type MapPinLabelVisibility,
+  type MapPinLabelDirection,
+  type MapPinPriority,
+  type MapPinProps,
+  type MapPinClassNameProps,
+  formatMapCoord,
+  mapPinClassNames,
+  mapPinMarkerClassNames,
+  mapPinPlateClassNames,
+  mapPinGlyphClassNames,
+  mapPinSymbolClassNames,
+  mapPinLabelClassNames,
+} from './domain/atoms/mapPin';
+
+export {
+  type MapRailVariant,
+  type MapRailProps,
+  type MapRailClassNameProps,
+  mapRailClassNames,
+  mapRailCardClassNames,
+  mapRailFloatingClassNames,
+  mapRailTriggerClassNames,
+  mapRailViewportClassNames,
+  mapRailActiveLabelClassNames,
+  mapRailActiveNameClassNames,
+} from './domain/molecules/mapRail';
+
+export {
+  type MapExplorerMode,
+  type MapZoomTier,
+  type MapExplorerProps,
+  type MapExplorerClassNameProps,
+  mapExplorerClassNames,
+  mapExplorerHeaderClassNames,
+  mapExplorerToolbarClassNames,
+  mapExplorerViewportClassNames,
+  mapExplorerStageClassNames,
+  mapExplorerControlsClassNames,
+  mapExplorerZoomClassNames,
+  mapExplorerScaleClassNames,
+  mapExplorerLegendClassNames,
+  mapExplorerDetailClassNames,
+} from './domain/organisms/mapExplorer';
 
 export {
   type ContentGateTitleLevel,

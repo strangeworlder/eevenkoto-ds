@@ -1,0 +1,458 @@
+@import url('../../core/atoms/icon.css');
+
+/* ==========================================================================
+   EEVENKOTO DESIGN SYSTEM: MAP RAIL (TIER 3)
+   Reading-companion cartographic locator.
+   - `rail` (default): 1920s pocket-guidebook Calling Card for wide side rails
+     (0px guillotine trim, 4px margin, scooped inner passe-partout, parchment
+     cartouche header, Playbill Stamp active-region readout, recessed map well).
+   - `floating`: Narrow-viewport two-compartment 1920s Art Deco ticket plaque
+     (scooped brass/turquoise enamel emblem stub + cardstock readout, no 9999px
+     pill), fixed at bottom-end via `--eevenkoto-z-overlay`.
+   - `auto`: Switches between floating (<64rem) and rail (>=64rem), matching
+     TableOfContents. Hidden in print.
+   ========================================================================== */
+
+.eevenkoto-map-rail {
+  --_eevenkoto-map-rail-noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.11'/%3E%3C/svg%3E");
+  --_eevenkoto-map-rail-bg: var(
+    --eevenkoto-map-rail-bg,
+    var(--eevenkoto-color-surface-raised)
+  );
+  --_eevenkoto-map-rail-header-bg: var(
+    --eevenkoto-map-rail-header-bg,
+    var(--eevenkoto-color-surface-subtle)
+  );
+  --_eevenkoto-map-rail-canvas-bg: var(
+    --eevenkoto-map-rail-canvas-bg,
+    var(--eevenkoto-map-canvas-bg, var(--eevenkoto-color-surface-sunken))
+  );
+  --_eevenkoto-map-rail-text: var(
+    --eevenkoto-map-rail-text,
+    var(--eevenkoto-color-content-primary)
+  );
+  --_eevenkoto-map-rail-muted: var(
+    --eevenkoto-map-rail-muted,
+    var(--eevenkoto-color-content-secondary)
+  );
+  --_eevenkoto-map-rail-border-color: var(
+    --eevenkoto-map-rail-border-color,
+    var(--eevenkoto-color-boundary-strong)
+  );
+  --_eevenkoto-map-rail-inner-border-color: var(
+    --eevenkoto-map-rail-inner-border-color,
+    var(--eevenkoto-color-boundary-subtle)
+  );
+  --_eevenkoto-map-rail-accent-color: var(
+    --eevenkoto-map-rail-accent-color,
+    var(--eevenkoto-color-content-accent)
+  );
+  --_eevenkoto-map-rail-pip-color: var(
+    --eevenkoto-map-rail-pip-color,
+    var(--eevenkoto-color-feedback-info-icon)
+  );
+  --_eevenkoto-map-rail-stub-bg: var(
+    --eevenkoto-map-rail-stub-bg,
+    var(--eevenkoto-color-control-primary-background)
+  );
+  --_eevenkoto-map-rail-stub-text: var(
+    --eevenkoto-map-rail-stub-text,
+    var(--eevenkoto-color-control-primary-text)
+  );
+  --_eevenkoto-map-rail-frame-gap: var(
+    --eevenkoto-map-rail-frame-gap,
+    var(--eevenkoto-space-1)
+  );
+  --_eevenkoto-map-rail-shadow: var(
+    --eevenkoto-map-rail-shadow,
+    0.2rem 0.2rem 0 var(--eevenkoto-color-depth-shadow-umbra),
+    0 0.2rem 0.5rem var(--eevenkoto-color-depth-shadow-penumbra)
+  );
+  --_eevenkoto-map-rail-floating-shadow: var(
+    --eevenkoto-map-rail-floating-shadow,
+    0.25rem 0.25rem 0 var(--eevenkoto-color-depth-shadow-umbra),
+    0 0.6rem 1.4rem var(--eevenkoto-color-depth-shadow-penumbra)
+  );
+  --_eevenkoto-map-rail-highlight-stroke: var(
+    --eevenkoto-map-rail-highlight-stroke,
+    var(--eevenkoto-map-highlight-stroke, var(--eevenkoto-color-boundary-focus-outer))
+  );
+  --_eevenkoto-map-rail-highlight-fill: var(
+    --eevenkoto-map-rail-highlight-fill,
+    var(
+      --eevenkoto-map-highlight-fill,
+      color-mix(in oklch, var(--eevenkoto-color-boundary-focus-outer) 22%, transparent)
+    )
+  );
+
+  display: block;
+  min-inline-size: 0;
+  font-family: var(--eevenkoto-font-sans);
+  color: var(--_eevenkoto-map-rail-text);
+}
+
+/* --- WIDE RAIL CALLING CARD --- */
+
+.eevenkoto-map-rail__card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: var(--_eevenkoto-map-rail-frame-gap);
+  background: var(--_eevenkoto-map-rail-bg);
+  border: var(--eevenkoto-line-width-sm) solid var(--_eevenkoto-map-rail-border-color);
+  border-radius: 0;
+  box-shadow: var(--_eevenkoto-map-rail-shadow);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.eevenkoto-map-rail__card::before {
+  content: '';
+  position: absolute;
+  inset: var(--_eevenkoto-map-rail-frame-gap);
+  border: var(--eevenkoto-line-width-sm) solid var(--_eevenkoto-map-rail-inner-border-color);
+  border-radius: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@supports (corner-shape: scoop) {
+  .eevenkoto-map-rail__card::before {
+    border-radius: var(--eevenkoto-radius-sm);
+    corner-shape: scoop;
+  }
+}
+
+.eevenkoto-map-rail__header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--eevenkoto-space-1);
+  padding: var(--eevenkoto-space-2) var(--eevenkoto-space-3);
+  background: var(--_eevenkoto-map-rail-noise), var(--_eevenkoto-map-rail-header-bg);
+  border-block-end: var(--eevenkoto-line-width-md) solid var(--_eevenkoto-map-rail-accent-color);
+}
+
+.eevenkoto-map-rail__title {
+  margin: 0;
+  font-family: var(--eevenkoto-font-serif);
+  font-size: var(--eevenkoto-font-size-body-sm);
+  font-weight: var(--eevenkoto-font-weight-bold);
+  letter-spacing: 0.015em;
+  line-height: var(--eevenkoto-line-height-snug);
+  color: var(--_eevenkoto-map-rail-text);
+}
+
+/* Playbill Stamp active-region strip (non-live visual scroll readout). */
+.eevenkoto-map-rail__status {
+  display: flex;
+  align-items: center;
+  gap: var(--eevenkoto-space-2);
+  padding: var(--eevenkoto-space-2) var(--eevenkoto-space-3);
+  background: var(--_eevenkoto-map-rail-bg);
+  border-block-end: var(--eevenkoto-line-width-sm) solid
+    var(--_eevenkoto-map-rail-inner-border-color);
+  min-inline-size: 0;
+}
+
+.eevenkoto-map-rail__pip {
+  inline-size: 0.45rem;
+  block-size: 0.45rem;
+  background-color: var(--_eevenkoto-map-rail-pip-color);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.eevenkoto-map-rail__status-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-inline-size: 0;
+}
+
+.eevenkoto-map-rail__active-label {
+  font-size: var(--eevenkoto-font-size-control-sm);
+  font-weight: var(--eevenkoto-font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  line-height: var(--eevenkoto-line-height-snug);
+  color: var(--_eevenkoto-map-rail-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eevenkoto-map-rail__active-name {
+  font-family: var(--eevenkoto-font-serif);
+  font-size: var(--eevenkoto-font-size-body-sm);
+  font-weight: var(--eevenkoto-font-weight-bold);
+  letter-spacing: 0.015em;
+  line-height: var(--eevenkoto-line-height-snug);
+  color: var(--_eevenkoto-map-rail-text);
+  overflow-wrap: anywhere;
+}
+
+.eevenkoto-map-rail__viewport {
+  position: relative;
+  isolation: isolate;
+  padding: var(--eevenkoto-space-3);
+  background: var(--_eevenkoto-map-rail-canvas-bg);
+}
+
+.eevenkoto-map-rail__viewport::after {
+  content: '';
+  position: absolute;
+  inset: var(--eevenkoto-space-1);
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(var(--_eevenkoto-map-rail-accent-color), var(--_eevenkoto-map-rail-accent-color))
+      0 0 / 0.7rem 0.1rem no-repeat,
+    linear-gradient(var(--_eevenkoto-map-rail-accent-color), var(--_eevenkoto-map-rail-accent-color))
+      0 0 / 0.1rem 0.7rem no-repeat,
+    linear-gradient(var(--_eevenkoto-map-rail-accent-color), var(--_eevenkoto-map-rail-accent-color))
+      100% 0 / 0.7rem 0.1rem no-repeat,
+    linear-gradient(var(--_eevenkoto-map-rail-accent-color), var(--_eevenkoto-map-rail-accent-color))
+      100% 0 / 0.1rem 0.7rem no-repeat,
+    linear-gradient(var(--_eevenkoto-map-rail-accent-color), var(--_eevenkoto-map-rail-accent-color))
+      0 100% / 0.7rem 0.1rem no-repeat,
+    linear-gradient(var(--_eevenkoto-map-rail-accent-color), var(--_eevenkoto-map-rail-accent-color))
+      0 100% / 0.1rem 0.7rem no-repeat,
+    linear-gradient(var(--_eevenkoto-map-rail-accent-color), var(--_eevenkoto-map-rail-accent-color))
+      100% 100% / 0.7rem 0.1rem no-repeat,
+    linear-gradient(var(--_eevenkoto-map-rail-accent-color), var(--_eevenkoto-map-rail-accent-color))
+      100% 100% / 0.1rem 0.7rem no-repeat;
+}
+
+.eevenkoto-map-rail__viewport svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.eevenkoto-map-rail__viewport
+  :is([data-map-region], [data-map-subdistrict], [data-section-target], a[href]) {
+  cursor: pointer;
+  transition:
+    fill var(--eevenkoto-duration-2) var(--eevenkoto-ease-standard),
+    stroke var(--eevenkoto-duration-2) var(--eevenkoto-ease-standard);
+}
+
+.eevenkoto-map-rail__viewport
+  :is([data-map-region], [data-map-subdistrict], [data-section-target]):hover,
+.eevenkoto-map-rail__viewport
+  :is([data-map-region], [data-map-subdistrict], [data-section-target])[data-active='true'],
+.eevenkoto-map-rail__viewport
+  :is([data-map-region], [data-map-subdistrict], [data-section-target])[aria-current='location'] {
+  stroke: var(--_eevenkoto-map-rail-highlight-stroke);
+  fill: var(--_eevenkoto-map-rail-highlight-fill);
+}
+
+.eevenkoto-map-rail__viewport
+  :is([data-map-region], [data-map-subdistrict], [data-section-target], a[href]):focus-visible {
+  outline: var(--eevenkoto-line-width-md) solid var(--eevenkoto-color-boundary-focus-outer);
+  outline-offset: 2px;
+}
+
+.eevenkoto-map-rail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eevenkoto-space-2);
+  padding: var(--eevenkoto-space-2) var(--eevenkoto-space-3);
+  border-block-start: var(--eevenkoto-line-width-sm) solid
+    var(--_eevenkoto-map-rail-inner-border-color);
+}
+
+.eevenkoto-map-rail__footer {
+  padding: var(--eevenkoto-space-2) var(--eevenkoto-space-3);
+  color: var(--_eevenkoto-map-rail-muted);
+  font-size: var(--eevenkoto-font-size-caption);
+  line-height: var(--eevenkoto-line-height-snug);
+  border-block-start: var(--eevenkoto-line-width-sm) solid
+    var(--_eevenkoto-map-rail-inner-border-color);
+}
+
+/* --- NARROW-VIEWPORT FLOATING TICKET-STUB PLAQUE (NO 9999px PILLS) --- */
+
+.eevenkoto-map-rail__floating {
+  position: fixed;
+  inset-block-end: max(var(--eevenkoto-space-4), env(safe-area-inset-bottom));
+  inset-inline-end: var(--eevenkoto-space-4);
+  z-index: var(--eevenkoto-z-overlay);
+  max-inline-size: calc(100vw - var(--eevenkoto-space-8));
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(var(--eevenkoto-space-3));
+  transition:
+    opacity var(--eevenkoto-duration-3) var(--eevenkoto-ease-standard),
+    transform var(--eevenkoto-duration-3) var(--eevenkoto-ease-standard),
+    visibility var(--eevenkoto-duration-3) var(--eevenkoto-ease-standard);
+}
+
+.eevenkoto-map-rail--visible .eevenkoto-map-rail__floating,
+.eevenkoto-map-rail[data-visible='true'] .eevenkoto-map-rail__floating,
+.eevenkoto-map-rail__floating:has(> .eevenkoto-map-rail__trigger[data-visible='true']) {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.eevenkoto-map-rail__trigger {
+  appearance: none;
+  display: inline-flex;
+  align-items: stretch;
+  gap: 0;
+  max-inline-size: 100%;
+  padding: 0;
+  margin: 0;
+  text-align: start;
+  cursor: pointer;
+  color: var(--_eevenkoto-map-rail-text);
+  background: var(--_eevenkoto-map-rail-bg);
+  border: var(--eevenkoto-line-width-md) solid var(--_eevenkoto-map-rail-border-color);
+  border-radius: var(--eevenkoto-radius-sm);
+  corner-shape: scoop;
+  box-shadow: var(--_eevenkoto-map-rail-floating-shadow);
+  overflow: hidden;
+  box-sizing: border-box;
+  transition:
+    border-color var(--eevenkoto-duration-2) var(--eevenkoto-ease-standard),
+    transform var(--eevenkoto-duration-2) var(--eevenkoto-ease-standard),
+    box-shadow var(--eevenkoto-duration-2) var(--eevenkoto-ease-standard);
+}
+
+.eevenkoto-map-rail__trigger:hover {
+  --eevenkoto-map-rail-border-color: var(--eevenkoto-color-boundary-focus-outer);
+  transform: translateY(-0.15rem);
+}
+
+.eevenkoto-map-rail__trigger:active {
+  transform: scale(0.98);
+}
+
+.eevenkoto-map-rail__trigger:focus-visible {
+  outline: 2px solid var(--eevenkoto-color-boundary-focus-outer);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px var(--eevenkoto-color-boundary-focus-inner),
+    var(--_eevenkoto-map-rail-floating-shadow);
+}
+
+.eevenkoto-map-rail__trigger-stub {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--eevenkoto-space-2) var(--eevenkoto-space-3);
+  background: var(--_eevenkoto-map-rail-stub-bg);
+  color: var(--_eevenkoto-map-rail-stub-text);
+  border-inline-end: var(--eevenkoto-line-width-sm) solid var(--_eevenkoto-map-rail-border-color);
+  flex-shrink: 0;
+}
+
+.eevenkoto-map-rail__trigger-stub .eevenkoto-icon {
+  --eevenkoto-icon-size: 1.8rem;
+}
+
+.eevenkoto-map-rail__trigger-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.1rem;
+  padding: var(--eevenkoto-space-2) var(--eevenkoto-space-3);
+  min-inline-size: 0;
+}
+
+.eevenkoto-map-rail__trigger-cue {
+  display: inline-flex;
+  align-items: center;
+  padding-inline-end: var(--eevenkoto-space-3);
+  color: var(--_eevenkoto-map-rail-accent-color);
+  flex-shrink: 0;
+  transition: transform var(--eevenkoto-duration-2) var(--eevenkoto-ease-standard);
+}
+
+.eevenkoto-map-rail__trigger:hover .eevenkoto-map-rail__trigger-cue {
+  transform: translateX(0.2rem);
+}
+
+/* --- VARIANT SWITCHING (host alone = rail) --- */
+
+.eevenkoto-map-rail:not(.eevenkoto-map-rail--floating):not(.eevenkoto-map-rail--auto)
+  > .eevenkoto-map-rail__floating {
+  display: none;
+}
+
+.eevenkoto-map-rail--floating > .eevenkoto-map-rail__card {
+  display: none;
+}
+
+.eevenkoto-map-rail--auto > .eevenkoto-map-rail__card {
+  display: none;
+}
+
+@media (min-width: 64rem) {
+  .eevenkoto-map-rail--auto > .eevenkoto-map-rail__card {
+    display: flex;
+  }
+
+  .eevenkoto-map-rail--auto > .eevenkoto-map-rail__floating {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eevenkoto-map-rail__viewport
+    :is([data-map-region], [data-map-subdistrict], [data-section-target], a[href]),
+  .eevenkoto-map-rail__floating,
+  .eevenkoto-map-rail__trigger,
+  .eevenkoto-map-rail__trigger-cue {
+    transition: none;
+  }
+
+  .eevenkoto-map-rail__trigger:hover,
+  .eevenkoto-map-rail__trigger:active,
+  .eevenkoto-map-rail__trigger:hover .eevenkoto-map-rail__trigger-cue {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .eevenkoto-map-rail__card,
+  .eevenkoto-map-rail__card::before,
+  .eevenkoto-map-rail__header,
+  .eevenkoto-map-rail__status,
+  .eevenkoto-map-rail__actions,
+  .eevenkoto-map-rail__footer,
+  .eevenkoto-map-rail__trigger,
+  .eevenkoto-map-rail__trigger-stub {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+
+  .eevenkoto-map-rail__header {
+    background: Canvas;
+  }
+
+  .eevenkoto-map-rail__viewport::after {
+    display: none;
+  }
+
+  .eevenkoto-map-rail__pip {
+    background-color: Highlight;
+  }
+
+  .eevenkoto-map-rail__viewport
+    :is([data-map-region], [data-map-subdistrict], [data-section-target])[data-active='true'],
+  .eevenkoto-map-rail__viewport
+    :is([data-map-region], [data-map-subdistrict], [data-section-target])[aria-current='location'] {
+    stroke: Highlight;
+  }
+}
+
+@media print {
+  .eevenkoto-map-rail {
+    display: none !important;
+  }
+}

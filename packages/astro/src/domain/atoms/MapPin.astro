@@ -1,0 +1,143 @@
+---
+import {
+  formatMapCoord,
+  getMapPinShapeGeometry,
+  mapPinClassNames,
+  mapPinGlyphClassNames,
+  mapPinLabelClassNames,
+  mapPinMarkerClassNames,
+  mapPinPlateClassNames,
+  mapPinSymbolClassNames,
+  type MapPinProps,
+} from '@eevenkoto/core';
+import Icon from '../../core/atoms/Icon.astro';
+
+export interface Props extends MapPinProps {
+  class?: string;
+  className?: string;
+  style?: string | Record<string, string | number | undefined>;
+  [key: string]: unknown;
+}
+
+const {
+  id,
+  label,
+  x,
+  y,
+  icon,
+  symbol,
+  iconHtml,
+  shape = 'scoop',
+  variant,
+  dashed,
+  tone,
+  size,
+  active,
+  showLabel,
+  labelDirection,
+  priority,
+  pointer,
+  interactive = true,
+  disabled,
+  accentColor,
+  class: classProp,
+  className,
+  style,
+  ...rest
+} = Astro.props;
+
+const coordX = formatMapCoord(x);
+const coordY = formatMapCoord(y);
+const positioned = coordX !== undefined || coordY !== undefined;
+const isInteractive = interactive !== false;
+
+const classes = [
+  mapPinClassNames({
+    shape,
+    variant,
+    dashed,
+    tone,
+    size,
+    active,
+    showLabel,
+    pointer,
+    interactive: isInteractive,
+    positioned,
+  }),
+  classProp,
+  className,
+]
+  .filter(Boolean)
+  .join(' ');
+
+const cssVarParts: string[] = [];
+if (coordX !== undefined) cssVarParts.push(`--eevenkoto-map-pin-x:${coordX}`);
+if (coordY !== undefined) cssVarParts.push(`--eevenkoto-map-pin-y:${coordY}`);
+if (accentColor) cssVarParts.push(`--eevenkoto-map-pin-accent:${accentColor}`);
+
+let mergedStyle: string | Record<string, string | number | undefined> | undefined = style;
+if (cssVarParts.length > 0) {
+  if (typeof style === 'string') {
+    mergedStyle = `${cssVarParts.join(';')};${style}`;
+  } else if (style && typeof style === 'object') {
+    mergedStyle = {
+      ...(coordX !== undefined ? { '--eevenkoto-map-pin-x': coordX } : {}),
+      ...(coordY !== undefined ? { '--eevenkoto-map-pin-y': coordY } : {}),
+      ...(accentColor ? { '--eevenkoto-map-pin-accent': accentColor } : {}),
+      ...style,
+    };
+  } else {
+    mergedStyle = cssVarParts.join(';');
+  }
+}
+
+const geom = getMapPinShapeGeometry(shape);
+const hasIconSlot = Astro.slots.has('icon');
+const hasDefaultSlot = Astro.slots.has('default');
+const omitDefaultGlyph = shape === 'dot' || shape === 'oval';
+const hasGlyph =
+  hasIconSlot || hasDefaultSlot || iconHtml !== undefined || Boolean(symbol) || Boolean(icon) || !omitDefaultGlyph;
+
+const Tag = isInteractive ? 'button' : 'span';
+---
+<Tag
+  type={isInteractive ? 'button' : undefined}
+  id={id}
+  class={classes}
+  role={isInteractive ? undefined : 'img'}
+  aria-label={label}
+  aria-pressed={isInteractive ? (active ? 'true' : 'false') : undefined}
+  data-active={active ? 'true' : 'false'}
+  data-label-dir={labelDirection}
+  data-priority={priority}
+  disabled={isInteractive && disabled ? true : undefined}
+  style={mergedStyle}
+  {...rest}
+>
+  <span class={mapPinMarkerClassNames()} aria-hidden="true">
+    {geom ? (
+      <svg class={mapPinPlateClassNames()} viewBox={geom.viewBox} aria-hidden="true" focusable="false">
+        <path class="eevenkoto-map-pin__plate-ring" d={geom.outer} />
+        <path class="eevenkoto-map-pin__plate-halo" d={geom.outer} />
+        <path class="eevenkoto-map-pin__plate-body" d={geom.outer} />
+        <path class="eevenkoto-map-pin__plate-bezel" d={geom.inner} />
+      </svg>
+    ) : null}
+    {hasGlyph ? (
+      <span class={mapPinGlyphClassNames()}>
+        {hasIconSlot ? (
+          <slot name="icon" />
+        ) : hasDefaultSlot ? (
+          <slot />
+        ) : iconHtml !== undefined ? (
+          <Fragment set:html={iconHtml} />
+        ) : symbol ? (
+          <span class={mapPinSymbolClassNames()}>{symbol}</span>
+        ) : (
+          <Icon name={icon ?? 'pin'} size={size === 'sm' ? 'sm' : 'md'} />
+        )}
+      </span>
+    ) : null}
+  </span>
+  <span class={mapPinLabelClassNames()} aria-hidden="true">{label}</span>
+</Tag>

@@ -1,0 +1,148 @@
+# @eevenkoto/astro — Consumer & Agent Guide (v0.17.0)
+
+> Offline usage instructions shipped directly inside this npm package. Do not hand-edit — generated from the Eevenkoto DS sources of truth (`npm run generate:llms`).
+
+## Bundled documentation in this package
+
+- [docs/components.md](./docs/components.md) — All 76 components: Astro `.astro` snippets + native named `slot` maps, required CSS imports, props, When/Do/Don't, comparisons, and public `--eevenkoto-<component>-*` CSS override tokens
+- [docs/recipes.md](./docs/recipes.md) — Composition recipes (patterns intentionally NOT shipped as components), class entry recipe, print columns, scope decisions, and canonical vocabulary
+- Companion CSS package (if installed): `../css/llms.txt` and `../css/docs/tokens.md`
+
+## Core consumer rules
+
+1. **Zero bundled CSS — import explicitly:** Import `@eevenkoto/css/styles.css` once globally, then import each component's flat sheet (`@eevenkoto/css/<name>.css`) plus any non-auto-imported companion sheets listed per component.
+2. **Theming & dark mode:** Set `data-theme="light"` (default) or `data-theme="dark"` on `<html>`, or `data-surface-mode="dark"` on a local dark container. All Tier 2 semantic color tokens remap automatically — never write manual dark-mode token patches.
+3. **Tokens (Consume / Never):**
+   - **Consume** Tier 2 semantic colors (`--eevenkoto-color-surface-*`, `content-*`, `boundary-*`, `depth-*`, `control-*`, `feedback-*`, `form-input-*`, `link-*`) and single-tier metrics (`--eevenkoto-space-*`, `--eevenkoto-font-size-heading-*` / `body-*` / `control-*` / `caption`, `--eevenkoto-font-weight-*`, `--eevenkoto-line-height-*`, `--eevenkoto-radius-*`, `--eevenkoto-line-width-*`, `--eevenkoto-duration-*`, `--eevenkoto-ease-*`, `--eevenkoto-z-*`).
+   - **Customize components** only via public `--eevenkoto-<component>-*` override variables.
+   - **Never** reference Tier 1 hue primitives (`turquoise-*`, `parchment-*`, `obsidian-*`, `gold-*`, `green-*`, `orange-*`, `crimson-*`, `purple-*`), rem ladder steps (`--eevenkoto-font-size-xs`…`3xl`), private `--_eevenkoto-*` bridges, `opacity` for disabled UI, global `text-box-trim`, raw `z-index` numbers, or raw hex/oklch in app chrome.
+4. **Visual form language (1920s clubs, jazz & letterpress print):** Avoid generic rounded SaaS boxes, `9999px` status pills, and directional left accent stripes (`border-inline-start`). Interactive plates use `corner-shape: scoop`; feedback (`Notice`, `Badge`) uses sharp `0px` Playbill/Stamp rules; Calling Cards (`Card`, `TierCard`, `NpcCard`, `ContentGate`, `TooltipCard`) use `0px` guillotine trim + inner passe-partout + non-directional `featured`/`current` frames; nested trays use `Panel`; emphasized rows use symmetrical brass `PropertyList` `emphasized` rules.
+5. **Locale as data:** APIs and prop names are English; pass Finnish (or any locale) strings as props — including accessible label overrides (`scoreLabel`, `modifierLabel`, `saveLabel`, `proficientLabel`, `lockedLabel`, etc.).
+6. **Astro usage:** Import components from `@eevenkoto/astro`. Components accept native `<slot />` + named slots (`header`, `headerActions`, `footer`, `icon`, `badge`, `action`, `actions`, `caption`, `summaryLead`, `summaryMeta`, `controls`, `toolbar`, `preview`) and sanitized `*Html` props for Markdown/rehype pipelines.
+
+## Before building custom UI — quick component chooser
+
+Check this map before writing page-local CSS or ad-hoc wrappers:
+
+| Need | Use | CSS sheet(s) |
+| --- | --- | --- |
+| In-page action (`<button>`) | `Button` | `@eevenkoto/css/button.css` (+ `icon.css` if `icon`) |
+| Prominent URL CTA or action link (`<a href>`) | `LinkButton` (never `href` on Button) | `@eevenkoto/css/link-button.css` (+ `icon.css` if `icon`) |
+| Inline term / rules cross-reference in prose | `InlineRef` / `EntityRef` | `@eevenkoto/css/inline-ref.css` / `entity-ref.css` |
+| Standalone sectioned content card (Calling Card) | `Card` (`surface`, `featured`, `current`, `layout="split"`, `eyebrow`, `titleSize`) | `@eevenkoto/css/card.css` |
+| Nested tray or prose box inside a Card / Disclosure / Workshop | `Panel` (single hairline — never nest Cards) | `@eevenkoto/css/panel.css` |
+| Thin portable bordered box (table/chart wrapper) | `Frame` | `@eevenkoto/css/frame.css` |
+| Status / warning / info banner | `Notice` (never Card) | `@eevenkoto/css/notice.css` + `icon.css` |
+| Transient feedback toast | `Toast` (+ `@eevenkoto/html/dom` `showToast`) | `@eevenkoto/css/toast.css` + `icon.css` |
+| Compact status stamp / readiness pip | `Badge` / `StatusDot` | `@eevenkoto/css/badge.css` / `status-dot.css` |
+| Emphasized stat tile / attribute box (no custom left-bar!) | `PropertyList` `layout="cards"` + `emphasized` / `span: 'full'` | `@eevenkoto/css/property.css` |
+| Label/value metadata rows or grid | `PropertyList` (`inline` / `divided` / `grid` / `cards` / `stacked`) | `@eevenkoto/css/property.css` |
+| Static wrapping tag or swatch rows (non-interactive) | `List` `layout="tiles"` + `swatchColor` (not Chip/Badge) | `@eevenkoto/css/list.css` |
+| Clickable color-role trigger (opens a picker Panel) | `SwatchButton` + `Panel` | `@eevenkoto/css/swatch-button.css` + `panel.css` |
+| Toggleable filter / palette swatch options | `ChipGroup` (`single` / `multiple` / `action`, `swatchColor`) | `@eevenkoto/css/chip-group.css` |
+| Dense entity index grid | `Catalog` + `CatalogTile` (not Card) | `@eevenkoto/css/catalog.css` |
+| 2-column generator workbench or inline generator card | `Workshop` (`split` / `inline`, `width="wide"`, `toolbar`, `footer`) | `@eevenkoto/css/workshop.css` |
+| Preset selector bar inside a Workshop | `Field` `orientation="horizontal"` + `Select` + `Button` | `field.css` + `select.css` + `icon.css` + `button.css` |
+| Form row with visible label, hint, and error | `Field` wrapping `Input` / `Select` | `field.css` + control sheet |
+| Choice cards / multi-select / single-select / counter / mode toggle | `CheckboxGroup` / `RadioGroup` / `Stepper` / `SegmentedControl` | own sheet + companion (`checkbox.css` / `radio.css` / `button.css`) |
+| Expandable section (`<details>`) | `Disclosure` (`card` / `subtle` / `flush`, `size="sm"\|"md"`) | `@eevenkoto/css/disclosure.css` |
+| Long-form prose & vertical rhythm | `Prose` + `Flow` (`.eevenkoto-prose.eevenkoto-flow`) | `@eevenkoto/css/prose.css` + `flow.css` |
+| Scrollable framed data table | `TableShell` + `Table` | `table-shell.css` + `frame.css` + `scroll.css` + `table.css` |
+| Creature / Spell / Weapon-Armor / NPC / Paywall / Read-aloud | `Statblock` / `Spellblock` / `EquipmentBlock` / `NpcCard` / `ContentGate` / `ReadAloudBox` | own sheet + companion sheets (see component docs) |
+| Interactive atlas / pan-zoom map lightbox, floating rail & map pins | `MapExplorer` + `MapRail` + `MapPin` + `MapFrame` | `map-explorer.css` + `map-rail.css` + `map-pin.css` + `map-frame.css` |
+| Player class page / Account banner / Readiness legend / Adventure meta | **Composition recipes** (see `./docs/recipes.md`) | composed from existing sheets |
+| Dialog, Tabs, Pager, Date picker, AppShell / Sidebar | **Out of scope** (app-owned; use `--eevenkoto-z-*` & `--eevenkoto-color-depth-scrim`) | `@eevenkoto/css/styles.css` |
+
+## Component directory (all 76 components)
+
+### Core · Atoms
+
+- [Avatar](./docs/components.md#avatar) (`@eevenkoto/css/avatar.css`) — Circular **portrait** for a named entity: a real image when `src` is set, otherwise a parchment placeholder with the shared `user` icon.
+- [Badge](./docs/components.md#badge) (`@eevenkoto/css/badge.css`) — A Badge is a 1920s Playbill stamp **status or metadata** label sharing the feedback design language of Notice: sharp corners (`0px`), bold `2px` top/bottom ink rules with `1px` side…
+- [Button](./docs/components.md#button) (`@eevenkoto/css/button.css`) — A Button triggers an action or confirms a choice when the user activates it.
+- [Caption](./docs/components.md#caption) (`@eevenkoto/css/caption.css`) — Caption styles short supporting or metadata text with `--eevenkoto-font-size-caption`.
+- [Checkbox](./docs/components.md#checkbox) (`@eevenkoto/css/checkbox.css`) — Accessible checkbox control consuming Tier 2 form and control tokens (`--eevenkoto-color-control-secondary-*`, `--eevenkoto-color-surface-sunken`).
+- [Chip](./docs/components.md#chip) (`@eevenkoto/css/chip.css`) — An interactive **filter or role** chip.
+- [Divider](./docs/components.md#divider) (`@eevenkoto/css/divider.css`) — A thematic break between sections.
+- [Frame](./docs/components.md#frame) (`@eevenkoto/css/frame.css`) — Portable bordered surface (“chart in a box”).
+- [Heading](./docs/components.md#heading) (`@eevenkoto/css/heading.css`) — Heading establishes page and section structure with a **multi-axis** six-level system: size, weight, family, case, posture, spacing, and light structural rules — not six pure size steps.
+- [Icon](./docs/components.md#icon) (`@eevenkoto/css/icon.css`) — Inline SVG **chrome** on a 16×16 viewBox: size ladder + 1920s engraved single-path `fill="currentColor"` silhouettes (`92` glyphs in `ICON_NAMES`, `88` in `BUTTON_ICON_NAMES`).
+- [Image](./docs/components.md#image) (`@eevenkoto/css/image.css`) — Responsive **editorial media element** for TTRPG rulebooks, campaign journals, handouts, and worldbuilding articles.
+- [InlineRef](./docs/components.md#inline-ref) (`@eevenkoto/css/inline-ref.css`) — An **InlineRef** is Core’s product-agnostic inline reference: mark a term in running text with ink at rest and a chip on hover.
+- [Input](./docs/components.md#input) (`@eevenkoto/css/input.css`) — Single-line **control chrome** from Tier 2 **`form-input`** tokens: fill, border, focus ring, invalid paint, sizes, optional search icon.
+- [LinkButton](./docs/components.md#linkbutton) (`@eevenkoto/css/link-button.css`) — A LinkButton is a **real `<a>`** styled as a prominent marketing CTA.
+- [Paragraph](./docs/components.md#paragraph) (`@eevenkoto/css/paragraph.css`) — Paragraph styles body copy using Tier 2 `--eevenkoto-font-size-body-*` tokens (never raw `sm`/`md`/`lg` scale steps).
+- [Popover](./docs/components.md#popover) (`@eevenkoto/css/popover.css`) — A **Popover** is a raised floating panel: `surface-raised` fill plus the umbra + penumbra depth shadows.
+- [ProgressBar](./docs/components.md#progressbar) (`@eevenkoto/css/progress-bar.css`) — A thin `role="progressbar"` indicator.
+- [Property](./docs/components.md#property) (`@eevenkoto/css/property.css`) — A Property is one label → value row inside a definition list.
+- [Radio](./docs/components.md#radio) (`@eevenkoto/css/radio.css`) — Accessible single-choice radio button consuming Tier 2 form tokens (`--eevenkoto-color-control-secondary-*`, `--eevenkoto-color-surface-sunken`).
+- [Scroll](./docs/components.md#scroll) (`@eevenkoto/css/scroll.css`) — Portable overflow host.
+- [Select](./docs/components.md#select) (`@eevenkoto/css/select.css`) — Native dropdown picker wrapped in styled `.eevenkoto-select` chrome (`<span class="eevenkoto-select">` + `<select class="eevenkoto-select__field">` + `chevron-down` Icon).
+- [Stat](./docs/components.md#stat) (`@eevenkoto/css/stat.css`) — **Stat** is a numeric **display chip** for content (scores, modifiers, saves).
+- [StatusDot](./docs/components.md#status-dot) (`@eevenkoto/css/status-dot.css`) — An unlabeled **readiness pip**.
+- [Swatch](./docs/components.md#swatch) (`@eevenkoto/css/swatch.css`) — A **color sample** atom for arbitrary data pigments — heraldry tinctures, dye swatches, character token colors, or filter chips.
+- [TableCell](./docs/components.md#tablecell) (`@eevenkoto/css/table-cell.css`) — `th` / `td` atom with kinds `index`, `numeric`, and `text`.
+- [Toast](./docs/components.md#toast) (`@eevenkoto/css/toast.css`) — A lightweight, accessible **floating feedback notification** atom.
+
+### Core · Molecules
+
+- [Card](./docs/components.md#card) (`@eevenkoto/css/card.css`) — Self-contained **1920s Letterpress Calling Card** surface.
+- [Catalog / CatalogTile](./docs/components.md#catalog) (`@eevenkoto/css/catalog.css`) — A **dense index grid** of linked tiles.
+- [CheckboxGroup](./docs/components.md#checkboxgroup) (`@eevenkoto/css/checkbox-group.css`) — Semantic grouping of multiple checkboxes inside an accessible `<fieldset>` with `<legend>`.
+- [ChipGroup](./docs/components.md#chipgroup) (`@eevenkoto/css/chip-group.css`) — A `<fieldset>` with a `<legend>` and a wrapping list of Chips.
+- [Disclosure](./docs/components.md#disclosure) (`@eevenkoto/css/disclosure.css`) — A native `<details>`/`<summary>` expander.
+- [Field](./docs/components.md#field) (`@eevenkoto/css/field.css`) — A **Field** is a labeled form control: visible `<label for>`, a control slot (usually Input), and an optional hint or error message.
+- [FloatingBanner](./docs/components.md#floatingbanner) (`@eevenkoto/css/floating-banner.css`) — A **fixed**, elevated notice anchored to the bottom of the viewport.
+- [Flow](./docs/components.md#flow) (`@eevenkoto/css/flow.css`) — Flow is the vertical rhythm container for stacked primitives.
+- [List / ListItem](./docs/components.md#list) (`@eevenkoto/css/list.css`) — **List** is the Core **molecule** that stacks **ListItem** rows in a semantic content list (`ul` / `ol`).
+- [Menu](./docs/components.md#menu) (`@eevenkoto/css/menu.css`) — Vertical **navigation** list.
+- [Notice](./docs/components.md#notice) (`@eevenkoto/css/notice.css`) — A **Notice** is a 1920s Playbill / broadsheet feedback callout or banner.
+- [Panel](./docs/components.md#panel) (`@eevenkoto/css/panel.css`) — A lightweight inset surface container (`sunken`, `subtle`, or `raised`) with crisp `0px` architectural trim, an optional header row (`headerLead`, `title`, `headerActions`), and a…
+- [PropertyList](./docs/components.md#propertylist) (`@eevenkoto/css/property.css`) — **PropertyList** is the Core **molecule** that arranges **Property** rows in a semantic definition list (`dl`).
+- [Prose](./docs/components.md#prose) (`@eevenkoto/css/prose.css`) — Prose is the scope host for **bare** `h1`–`h6`, `p`, `ul`, `ol`, `li`, `hr`, `blockquote`, `dl` (`dt`/`dd`), `img`, and unclassed `a` links.
+- [RadioGroup](./docs/components.md#radiogroup) (`@eevenkoto/css/radio-group.css`) — Semantic fieldset grouping mutually exclusive radio options with an accessible `<legend>`.
+- [SectionHeader](./docs/components.md#sectionheader) (`@eevenkoto/css/section-header.css`) — A standard header lockup for editorial sections and hero blocks: an accent **eyebrow**, optional **logo**, a semantic **heading**, a **lead** paragraph, an **actions** row and a reassurance…
+- [SegmentedControl](./docs/components.md#segmented-control) (`@eevenkoto/css/segmented-control.css`) — An exclusive **option group** for short choices.
+- [Stepper](./docs/components.md#stepper) (`@eevenkoto/css/stepper.css`) — Accessible numeric step control with increment and decrement buttons, live region value readout, and optional trait description copy.
+- [SwatchButton](./docs/components.md#swatchbutton) (`@eevenkoto/css/swatch-button.css`) — An interactive color-role selector (`<button type="button">`) styled as a 1920s tactile control plate with concave scooped corners (`corner-shape: scoop`), a full-bleed swatch background…
+- [Table](./docs/components.md#table) (`@eevenkoto/css/table.css`) — Core **molecule** for real `<table>` charts.
+- [TableOfContents](./docs/components.md#tableofcontents) (`@eevenkoto/css/table-of-contents.css`) — A `<nav>` outline of in-page jump links.
+- [TooltipCard](./docs/components.md#tooltip-card) (`@eevenkoto/css/tooltip-card.css`) — Header / body / footer Calling Card preview surface: `surface-raised` with a `0px` outer trim, `4px` paper margin, concave-scooped inner passe-partout, and crisp cardstock shadow.
+
+### Core · Organisms
+
+- [AccountMenu](./docs/components.md#accountmenu) (`@eevenkoto/css/account-menu.css`) — Account entry point.
+- [TableShell](./docs/components.md#tableshell) (`@eevenkoto/css/table-shell.css`) — First **Core organism**: nests Frame + Scroll around a Table, and exposes a **footer** slot for a future Pager.
+- [TierCard](./docs/components.md#tiercard) (`@eevenkoto/css/tier-card.css`) — A comparison card for membership or pricing tiers.
+- [Workshop](./docs/components.md#workshop) (`@eevenkoto/css/workshop.css`) — Core workbench and generator layout organism (`eevenkoto-workshop`) supporting both a 2-column `split` workbench and a single-column `inline` generator card, with structured header lockups…
+
+### Domain · Atoms
+
+- [AbilityName](./docs/components.md#abilityname) (`@eevenkoto/css/ability-name.css`) — **AbilityName** is the domain atom for RPG ability names (e.g. *Voimakkuus*, *Ketteryys*, *Sitkeys*, *Älykkyys*, *Viisaus*, *Karisma*, *Sisu*, *Mieli*, *Käsityö*).
+- [EntityRef](./docs/components.md#entity-ref) (`@eevenkoto/css/entity-ref.css`) — An **EntityRef** is an inline pointer to a rules entity (condition, spell, item, …).
+- [MapPin](./docs/components.md#mappin) (`@eevenkoto/css/map-pin.css`) — **MapPin** renders a 1920s Art Deco / Baedeker cartographic marker positioned on a map stage.
+
+### Domain · Molecules
+
+- [AbilityScore](./docs/components.md#abilityscore) (`@eevenkoto/css/ability-score.css`) — **AbilityScore** is one ability **column**: gold label + three Stat chips (arch modifier, disk score, shield save).
+- [ContentTable](./docs/components.md#contenttable) (`@eevenkoto/css/content-table.css`) — Table with per-row `readiness` and spanning `locked` rows that carry a Notice.
+- [DocumentHeader](./docs/components.md#documentheader) (`@eevenkoto/css/document-header.css`) — Page-title row: heading, readiness Badge and an optional content-license toggle.
+- [EntityPreview](./docs/components.md#entitypreview) (`@eevenkoto/css/entity-preview.css`) — TooltipCard specialised for referenced entities: optional kind badge, body, truncated note and footer link.
+- [LicenseBar](./docs/components.md#licensebar) (`@eevenkoto/css/license-bar.css`) — Legal-license strip.
+- [MapFrame](./docs/components.md#mapframe) (`@eevenkoto/css/map-frame.css`) — 1920s Baedeker lithograph map plate (`<figure>`) for inline SVG or image maps with parchment-grained cartouche header, title, scale, optional header actions, viewport corner inset plate…
+- [MapRail](./docs/components.md#maprail) (`@eevenkoto/css/map-rail.css`) — Reading-companion cartographic locator (`<nav>`): renders a 1920s pocket-guidebook locator card in wide side rails (`variant="rail"`), a scooped two-compartment Art Deco ticket-stub trigger…
+- [NpcCard](./docs/components.md#npccard) (`@eevenkoto/css/npc-card.css`) — Compact NPC entry: name, role, divided `details` (PropertyList) and body copy.
+- [ReadAloudBox](./docs/components.md#readaloudbox) (`@eevenkoto/css/read-aloud-box.css`) — Boxed text meant to be read aloud to players: thick accent inline-start rule, optional ornament, serif narration typography (cascading `--eevenkoto-font-serif` to nested `Paragraph` and…
+- [StatblockFeature](./docs/components.md#statblockfeature) (`@eevenkoto/css/statblock-feature.css`) — **StatblockFeature** is the small molecule for a named **action, trait, or reaction**: a **run-in heading** flowing into a Paragraph.
+- [StatblockSection](./docs/components.md#statblocksection) (`@eevenkoto/css/statblock-section.css`) — **StatblockSection** is the section molecule: a semantic **H2** title plus a stack of StatblockFeature entries.
+
+### Domain · Organisms
+
+- [AbilityScoreGroup](./docs/components.md#abilityscoregroup) (`@eevenkoto/css/ability-score.css`) — **AbilityScoreGroup** is the Domain **organism** sandwich: optional header/footer rails + a responsive six→three column grid of AbilityScore columns.
+- [ContentGate](./docs/components.md#contentgate) (`@eevenkoto/css/content-gate.css`) — Full-page gate shown when the reader's tier cannot open a document: neutral Calling Card passe-partout, readiness Badge + lock, heading, copy, current-vs-required tier comparison strip…
+- [EquipmentBlock](./docs/components.md#equipmentblock) (`@eevenkoto/css/equipment-block.css`) — **EquipmentBlock** is the presentation card organism for TTRPG weapons, armor, and gear.
+- [EquipmentWorkshop](./docs/components.md#equipmentworkshop) (`@eevenkoto/css/equipment-workshop.css`) — **EquipmentWorkshop** (*Varusteverstas*) is the Domain **workbench chassis** for weapon, armor, and gear crafting UIs.
+- [MapExplorer](./docs/components.md#mapexplorer) (`@eevenkoto/css/map-explorer.css`) — 1920s Cartographer's Light-Table / Brass-Trimmed Atlas Folio organism for pan/zoom exploration of TTRPG district, overland, and dungeon maps.
+- [NpcCardGrid](./docs/components.md#npccardgrid) (`@eevenkoto/css/npc-card-grid.css`) — Responsive grid of NpcCards: two columns on wide containers, one on narrow.
+- [Spellblock](./docs/components.md#spellblock) (`@eevenkoto/css/spellblock.css`) — **Spellblock** is the spell **entry organism** for rules content, rendered as a **card**: a title plate, a boxed casting-stat band, effect prose, and scaling run-ins.
+- [Statblock](./docs/components.md#statblock) (`@eevenkoto/css/statblock.css`) — **Statblock** is the creature / entity **entry organism** for rules content — name, flavor, type line, ability sandwich, and named sections (actions, reactions, …).

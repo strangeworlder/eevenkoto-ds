@@ -5,15 +5,17 @@ import * as MapFrameStories from './MapFrame.stories';
 
 # MapFrame
 
-Figure wrapper for an inline SVG or image map with title, scale and caption.
+1920s Baedeker lithograph map plate (`<figure>`) for inline SVG or image maps with parchment-grained cartouche header, title, scale, optional header actions, viewport corner inset plate, footer strip, and caption.
 
 <Canvas of={MapFrameStories.Default} />
 
 ```html
 <figure class="eevenkoto-map-frame">
   <div class="eevenkoto-map-frame__header">
-    <span class="eevenkoto-map-frame__title">Vartiotorni</span>
-    <span class="eevenkoto-map-frame__scale">1 ruutu = 2 m</span>
+    <div class="eevenkoto-map-frame__header-meta">
+      <span class="eevenkoto-map-frame__title">Vartiotorni</span>
+      <span class="eevenkoto-map-frame__scale">1 ruutu = 2 m</span>
+    </div>
   </div>
   <div class="eevenkoto-map-frame__viewport">
     <img src="/maps/tower.webp" alt="Vartiotornin pohjapiirros" />
@@ -26,12 +28,15 @@ Figure wrapper for an inline SVG or image map with title, scale and caption.
 
 ## Why to use
 
-Maps need a consistent frame with title, scale and caption, and must not break across printed pages.
+Maps inside adventure and district chapters need an unmistakable 1920s cartographic plate frame — sharp guillotine-cut trim, inner passe-partout, optical registration ticks, and clean compartments for actions, inset keys, and region controls — while staying print-safe across pages.
 
 ## When to use
 
-- Use for adventure maps (inline SVG via `svgHtml` / children, or `src`).
-- Provide `alt` for images and an accessible name for inline SVG.
+- Use for static tactical/dungeon maps (`svgHtml` / children or `src`) and interactive chapter overview maps (`interactive`, `actions`, `inset`, `footer`).
+- Pair with [MapRail](?path=/docs/domain-molecules-maprail--docs) for scroll-tracking reading companions and [MapExplorer](?path=/docs/domain-organisms-mapexplorer--docs) for full-screen pan/zoom exploration.
+- Provide `alt` for raster images; use `role="img"` + `aria-label` on static inline SVG maps, and `role="group"` + `aria-label` on interactive SVG maps containing focusable `[role="button"]` or `<a>` regions (avoid `role="img"` with focusable descendants — axe `nested-interactive`).
+
+<Canvas of={MapFrameStories.DistrictOverview} />
 
 <Canvas of={MapFrameStories.ImageSource} />
 
@@ -39,9 +44,13 @@ Maps need a consistent frame with title, scale and caption, and must not break a
 
 | Prop | Type | Default | Description |
 | --- | --- | --- | --- |
-| `title` / `scale` | `string` | — | Header row title and scale label. |
-| `svgHtml` | `string` | — | Trusted inline SVG markup (takes precedence over `src`). |
+| `title` / `scale` | `string` | — | Header cartouche title and scale notation (separated by a brass diamond pip). |
+| `svgHtml` | `string` | — | Trusted inline SVG markup (takes precedence over `src`; default slot takes precedence). |
 | `src` / `alt` | `string` | — | Image source URL and accessible text alternative. |
+| `actionsHtml` | `string` | — | Trusted trailing header actions HTML (slot `actions` in React/Vue/Astro). |
+| `insetHtml` | `string` | — | Trusted corner inset plate HTML overlaid inside the viewport (slot `inset` in React/Vue/Astro). |
+| `footerHtml` | `string` | — | Trusted footer strip HTML above the caption (slot `footer` in React/Vue/Astro). |
+| `interactive` | `boolean` | `false` | Enables hover highlight styling on interactive SVG region elements. |
 | `caption` / `captionHtml` | `string` | — | Plain or trusted inline HTML `<figcaption>`. |
 | `id` | `string` | — | Host `<figure id>`. |
 
@@ -49,13 +58,22 @@ Maps need a consistent frame with title, scale and caption, and must not break a
 
 ### Public CSS override tokens
 
+Set `--eevenkoto-map-canvas-bg`, `--eevenkoto-map-highlight-stroke`, or `--eevenkoto-map-highlight-fill` on a parent map container to theme `MapFrame`, `MapRail`, and `MapExplorer` together, or override per-component tokens below:
+
 | Token | Purpose |
 | --- | --- |
 | `--eevenkoto-map-frame-bg` | Outer frame background (`surface-raised`) |
-| `--eevenkoto-map-frame-viewport-bg` | Map canvas well background (`surface-sunken`) |
-| `--eevenkoto-map-frame-border-color` | Frame and band border (`boundary-subtle`) |
+| `--eevenkoto-map-frame-header-bg` | Cartouche header band fill (`surface-subtle`) |
+| `--eevenkoto-map-frame-viewport-bg` | Map canvas well background (`--eevenkoto-map-canvas-bg` or `surface-sunken`) |
+| `--eevenkoto-map-frame-border-color` / `--eevenkoto-map-frame-border-width` | Outer guillotine trim (`boundary-strong`, `line-width-sm`) |
+| `--eevenkoto-map-frame-inner-border-color` / `--eevenkoto-map-frame-inner-border-width` | Inner scooped passe-partout and compartment hairlines (`boundary-subtle`, `line-width-sm`) |
+| `--eevenkoto-map-frame-accent-color` | Header brass accent rule, scale diamond pip, and corner ticks (`content-accent`) |
+| `--eevenkoto-map-frame-frame-gap` | Paper margin between outer trim and inner passe-partout (`space-1`) |
+| `--eevenkoto-map-frame-radius` / `--eevenkoto-map-frame-inner-radius` | Outer radius (`0`) and inner scoop radius (`radius-sm`) |
 | `--eevenkoto-map-frame-text` | Title ink (`content-primary`) |
 | `--eevenkoto-map-frame-muted` | Scale and caption ink (`content-secondary`) |
+| `--eevenkoto-map-frame-shadow` | Cardstock elevation shadow |
+| `--eevenkoto-map-frame-highlight-stroke` / `--eevenkoto-map-frame-highlight-fill` | Interactive / active SVG region stroke and wash (`boundary-focus-outer`) |
 
 ## Framework packages
 

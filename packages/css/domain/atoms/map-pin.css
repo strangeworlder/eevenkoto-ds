@@ -1,0 +1,735 @@
+@import url('../../core/atoms/icon.css');
+
+/* ==========================================================================
+   EEVENKOTO DESIGN SYSTEM: MAP PIN (TIER 3)
+   1920s Art Deco / Baedeker cartographic markers with 14 distinct category
+   silhouettes (`scoop`, `chamfer`, `shield`, `octagon`, `hexagon`, `circle`,
+   `double-circle`, `square`, `arch`, `triangle`, `diamond`, `oval`, `dot`,
+   `route`), high-contrast canvas halo, engraved inner bezel, solid/light
+   enamel variants, dashed subterranean style, 4 collision-free Playbill Stamp
+   label directions (`data-label-dir="top|right|bottom|left"`), semantic zoom
+   tiering (`data-priority="primary|secondary"`), and 0px coordinate drift on
+   hover/active states.
+   ========================================================================== */
+
+.eevenkoto-map-pin {
+  --_eevenkoto-map-pin-bg: var(
+    --eevenkoto-map-pin-bg,
+    var(--eevenkoto-map-pin-accent, var(--eevenkoto-color-control-primary-background))
+  );
+  --_eevenkoto-map-pin-text: var(
+    --eevenkoto-map-pin-text,
+    var(--eevenkoto-color-control-primary-text)
+  );
+  --_eevenkoto-map-pin-border-color: var(
+    --eevenkoto-map-pin-border-color,
+    var(--eevenkoto-color-boundary-strong)
+  );
+  --_eevenkoto-map-pin-bezel-color: var(
+    --eevenkoto-map-pin-bezel-color,
+    color-mix(in oklch, var(--_eevenkoto-map-pin-text) 48%, transparent)
+  );
+  --_eevenkoto-map-pin-halo-color: var(
+    --eevenkoto-map-pin-halo-color,
+    var(--eevenkoto-color-surface-canvas)
+  );
+  --_eevenkoto-map-pin-shadow-umbra: var(--eevenkoto-color-depth-shadow-umbra);
+  --_eevenkoto-map-pin-size: var(--eevenkoto-map-pin-size, 3.6rem);
+  --_eevenkoto-map-pin-radius: var(--eevenkoto-map-pin-radius, var(--eevenkoto-radius-sm));
+  --_eevenkoto-map-pin-shadow: var(
+    --eevenkoto-map-pin-shadow,
+    0.15rem 0.2rem 0 var(--eevenkoto-color-depth-shadow-umbra),
+    0 0.2rem 0.5rem var(--eevenkoto-color-depth-shadow-penumbra)
+  );
+  --_eevenkoto-map-pin-label-bg: var(
+    --eevenkoto-map-pin-label-bg,
+    var(--eevenkoto-color-surface-raised)
+  );
+  --_eevenkoto-map-pin-label-text: var(
+    --eevenkoto-map-pin-label-text,
+    var(--eevenkoto-color-content-primary)
+  );
+  --_eevenkoto-map-pin-label-border-color: var(
+    --eevenkoto-map-pin-label-border-color,
+    var(--eevenkoto-color-content-accent)
+  );
+  --_eevenkoto-map-pin-label-inline-border-color: var(
+    --eevenkoto-map-pin-label-inline-border-color,
+    var(--eevenkoto-color-boundary-strong)
+  );
+  --_eevenkoto-map-pin-ring-color: var(
+    --eevenkoto-map-pin-ring-color,
+    var(--eevenkoto-color-boundary-focus-outer)
+  );
+
+  appearance: none;
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  color: var(--_eevenkoto-map-pin-text);
+  cursor: pointer;
+  user-select: none;
+  box-sizing: border-box;
+  transform-origin: center center;
+  z-index: 1;
+}
+
+.eevenkoto-map-pin--static {
+  cursor: default;
+}
+
+/* Positioned mode on a map stage: center-anchored to (x, y) & counter-scaled on zoom. */
+.eevenkoto-map-pin--positioned {
+  position: absolute;
+  inset-inline-start: var(--eevenkoto-map-pin-x, 50%);
+  inset-block-start: var(--eevenkoto-map-pin-y, 50%);
+  transform: translate(-50%, -50%)
+    scale(var(--eevenkoto-map-stage-inv-scale, calc(1 / var(--eevenkoto-map-stage-scale, 1))));
+}
+
+/* Opt-in needle-stem anchor mode: tip stays immovable at (x, y). */
+.eevenkoto-map-pin--pointer {
+  justify-content: flex-end;
+  padding-block-end: 0.65rem;
+  transform-origin: center bottom;
+}
+
+.eevenkoto-map-pin--positioned.eevenkoto-map-pin--pointer {
+  transform: translate(-50%, -100%)
+    scale(var(--eevenkoto-map-stage-inv-scale, calc(1 / var(--eevenkoto-map-stage-scale, 1))));
+}
+
+/* Invisible WCAG 2.2 AA minimum touch target (>= 40x40px) on interactive pins. */
+.eevenkoto-map-pin:not(.eevenkoto-map-pin--static)::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: max(4rem, var(--_eevenkoto-map-pin-size));
+  block-size: max(4rem, var(--_eevenkoto-map-pin-size));
+  transform: translate(-50%, -50%);
+}
+
+.eevenkoto-map-pin--pointer:not(.eevenkoto-map-pin--static)::after {
+  inset-block-start: auto;
+  inset-block-end: 0;
+  block-size: max(4rem, calc(var(--_eevenkoto-map-pin-size) + 0.8rem));
+  transform: translateX(-50%);
+}
+
+/* --- MARKER CONTAINER (VECTOR SILHOUETTE OR CSS ENAMEL PLATE) --- */
+
+.eevenkoto-map-pin__marker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--_eevenkoto-map-pin-size);
+  block-size: var(--_eevenkoto-map-pin-size);
+  color: var(--_eevenkoto-map-pin-text);
+  box-sizing: border-box;
+  transform-origin: center center;
+  transition:
+    transform var(--eevenkoto-duration-2) var(--eevenkoto-ease-standard),
+    background-color var(--eevenkoto-duration-1) var(--eevenkoto-ease-standard),
+    border-color var(--eevenkoto-duration-1) var(--eevenkoto-ease-standard),
+    box-shadow var(--eevenkoto-duration-2) var(--eevenkoto-ease-standard);
+}
+
+.eevenkoto-map-pin--pointer .eevenkoto-map-pin__marker {
+  transform-origin: center calc(100% + 0.65rem);
+}
+
+/* CSS-only enamel plate fallback (bare host markup without SVG plate, and `shape="route"`). */
+.eevenkoto-map-pin__marker:not(:has(> .eevenkoto-map-pin__plate)) {
+  background: var(--_eevenkoto-map-pin-bg);
+  border: var(--eevenkoto-line-width-md) solid var(--_eevenkoto-map-pin-border-color);
+  border-radius: var(--_eevenkoto-map-pin-radius);
+  corner-shape: scoop;
+  box-shadow:
+    0 0 0 2px var(--_eevenkoto-map-pin-halo-color),
+    var(--_eevenkoto-map-pin-shadow);
+}
+
+.eevenkoto-map-pin__marker:not(:has(> .eevenkoto-map-pin__plate))::before {
+  content: '';
+  position: absolute;
+  inset: 0.25rem;
+  border: var(--eevenkoto-line-width-sm) solid var(--_eevenkoto-map-pin-bezel-color);
+  border-radius: 0;
+  pointer-events: none;
+}
+
+@supports (corner-shape: scoop) {
+  .eevenkoto-map-pin__marker:not(:has(> .eevenkoto-map-pin__plate))::before {
+    border-radius: 0.2rem;
+    corner-shape: scoop;
+  }
+}
+
+/* Opt-in downward coordinate stem (`pointer={true}`). */
+.eevenkoto-map-pin--pointer .eevenkoto-map-pin__marker::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(100% - 0.35rem);
+  inset-inline-start: 50%;
+  inline-size: 0.65rem;
+  block-size: 0.65rem;
+  background: var(--_eevenkoto-map-pin-bg);
+  border-inline-end: var(--eevenkoto-line-width-md) solid var(--_eevenkoto-map-pin-border-color);
+  border-block-end: var(--eevenkoto-line-width-md) solid var(--_eevenkoto-map-pin-border-color);
+  transform: translateX(-50%) rotate(45deg);
+  box-shadow: 0.15rem 0.15rem 0 var(--_eevenkoto-map-pin-halo-color);
+  pointer-events: none;
+  z-index: -1;
+}
+
+/* --- VECTOR SILHOUETTE PLATE (13 CATEGORY SHAPES) --- */
+
+.eevenkoto-map-pin__plate {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: drop-shadow(0 0.15rem 0.22rem var(--_eevenkoto-map-pin-shadow-umbra));
+}
+
+.eevenkoto-map-pin__plate-ring {
+  fill: none;
+  stroke: var(--_eevenkoto-map-pin-ring-color);
+  stroke-width: 0;
+  stroke-linejoin: round;
+  opacity: 0;
+  transition:
+    stroke-width var(--eevenkoto-duration-2) var(--eevenkoto-ease-standard),
+    opacity var(--eevenkoto-duration-2) var(--eevenkoto-ease-standard);
+}
+
+.eevenkoto-map-pin__plate-halo {
+  fill: none;
+  stroke: var(--_eevenkoto-map-pin-halo-color);
+  stroke-width: 6.4;
+  stroke-linejoin: round;
+}
+
+.eevenkoto-map-pin__plate-body {
+  fill: var(--_eevenkoto-map-pin-bg);
+  stroke: var(--_eevenkoto-map-pin-border-color);
+  stroke-width: 2.2;
+  stroke-linejoin: round;
+  transition:
+    fill var(--eevenkoto-duration-1) var(--eevenkoto-ease-standard),
+    stroke var(--eevenkoto-duration-1) var(--eevenkoto-ease-standard);
+}
+
+.eevenkoto-map-pin__plate-bezel {
+  fill: none;
+  stroke: var(--_eevenkoto-map-pin-bezel-color);
+  stroke-width: 1.1;
+  stroke-linejoin: round;
+}
+
+.eevenkoto-map-pin__glyph {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--_eevenkoto-map-pin-text);
+  line-height: 1;
+}
+
+.eevenkoto-map-pin__glyph .eevenkoto-icon,
+.eevenkoto-map-pin__glyph svg {
+  --eevenkoto-icon-size: 1.45rem;
+  inline-size: 1.45rem;
+  block-size: 1.45rem;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+.eevenkoto-map-pin__symbol {
+  font-family: var(--eevenkoto-font-serif);
+  font-size: var(--eevenkoto-font-size-control-md);
+  font-weight: var(--eevenkoto-font-weight-bold);
+  line-height: var(--eevenkoto-line-height-tight);
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+@supports (color: contrast-color(Canvas)) {
+  .eevenkoto-map-pin:not(.eevenkoto-map-pin--light)[style*='--eevenkoto-map-pin-accent'] {
+    --eevenkoto-map-pin-text: contrast-color(var(--_eevenkoto-map-pin-bg));
+  }
+}
+
+/* --- SHAPE-SPECIFIC OPTICAL REFINEMENTS --- */
+
+.eevenkoto-map-pin--shape-triangle .eevenkoto-map-pin__glyph {
+  padding-block-start: 0.65rem;
+}
+
+.eevenkoto-map-pin--shape-triangle .eevenkoto-map-pin__glyph .eevenkoto-icon,
+.eevenkoto-map-pin--shape-triangle .eevenkoto-map-pin__glyph svg {
+  --eevenkoto-icon-size: 1.2rem;
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+}
+
+.eevenkoto-map-pin--shape-arch .eevenkoto-map-pin__glyph {
+  padding-block-start: 0.2rem;
+}
+
+.eevenkoto-map-pin--shape-shield .eevenkoto-map-pin__glyph {
+  padding-block-end: 0.15rem;
+}
+
+.eevenkoto-map-pin--shape-diamond .eevenkoto-map-pin__glyph .eevenkoto-icon,
+.eevenkoto-map-pin--shape-diamond .eevenkoto-map-pin__glyph svg {
+  --eevenkoto-icon-size: 1.25rem;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+}
+
+/* Concentric double-ring tokens (`double-circle` for Utility & Adventure pins 1, II). */
+.eevenkoto-map-pin--shape-double-circle .eevenkoto-map-pin__plate-bezel {
+  stroke-width: 1.85;
+  stroke: var(--_eevenkoto-map-pin-text);
+  opacity: 0.78;
+}
+
+/* Horizontal Art Deco stadium oval (`oval` for Heittopallo Arenas). */
+.eevenkoto-map-pin--shape-oval .eevenkoto-map-pin__marker {
+  inline-size: calc(var(--_eevenkoto-map-pin-size) * 1.25);
+  block-size: calc(var(--_eevenkoto-map-pin-size) * 0.88);
+}
+
+.eevenkoto-map-pin--shape-oval .eevenkoto-map-pin__plate-bezel {
+  stroke-width: 1.8;
+  stroke: var(--_eevenkoto-map-pin-text);
+  opacity: 0.78;
+}
+
+/* Compact concentric bullseye (`dot` for bridges & route waypoints). */
+.eevenkoto-map-pin--shape-dot .eevenkoto-map-pin__marker {
+  inline-size: 1.9rem;
+  block-size: 1.9rem;
+}
+
+.eevenkoto-map-pin--shape-dot .eevenkoto-map-pin__plate-halo {
+  stroke-width: 4.2;
+}
+
+.eevenkoto-map-pin--shape-dot .eevenkoto-map-pin__plate-body {
+  stroke-width: 1.6;
+}
+
+.eevenkoto-map-pin--shape-dot .eevenkoto-map-pin__plate-bezel {
+  fill: var(--_eevenkoto-map-pin-text);
+  stroke: none;
+}
+
+/* Horizontal 1920s Art Deco enamel route signboard (`route` for L1–L8, M1–M2, V1–V2; no 9999px pill). */
+.eevenkoto-map-pin--shape-route .eevenkoto-map-pin__marker {
+  inline-size: auto;
+  min-inline-size: 3.4rem;
+  block-size: 2.3rem;
+  padding: 0 0.75rem;
+}
+
+.eevenkoto-map-pin--shape-route .eevenkoto-map-pin__symbol {
+  font-size: var(--eevenkoto-font-size-control-sm);
+  letter-spacing: 0.04em;
+}
+
+/* Subterranean dashed silhouette & dashed label rules (`dashed={true}`). */
+.eevenkoto-map-pin--dashed .eevenkoto-map-pin__plate-body {
+  stroke-dasharray: 4.5 2.4;
+}
+
+.eevenkoto-map-pin--dashed .eevenkoto-map-pin__plate-bezel {
+  stroke-dasharray: 3 2;
+}
+
+.eevenkoto-map-pin--dashed .eevenkoto-map-pin__marker:not(:has(> .eevenkoto-map-pin__plate)) {
+  border-style: dashed;
+}
+
+.eevenkoto-map-pin--dashed .eevenkoto-map-pin__label {
+  border-style: dashed;
+}
+
+/* --- PLAYBILL STAMP LABEL PLAQUE (4 COLLISION-FREE DIRECTIONS) --- */
+
+.eevenkoto-map-pin__label {
+  position: absolute;
+  inset-block-end: calc(100% + var(--eevenkoto-space-2));
+  inset-inline-start: 50%;
+  transform: translate(-50%, 0.2rem);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eevenkoto-space-1);
+  padding: 0.25rem var(--eevenkoto-space-2);
+  background: var(--_eevenkoto-map-pin-label-bg);
+  color: var(--_eevenkoto-map-pin-label-text);
+  border-block: var(--eevenkoto-line-width-md) solid var(--_eevenkoto-map-pin-label-border-color);
+  border-inline: var(--eevenkoto-line-width-sm) solid
+    var(--_eevenkoto-map-pin-label-inline-border-color);
+  border-radius: 0;
+  box-shadow: var(--_eevenkoto-map-pin-shadow);
+  font-family: var(--eevenkoto-font-serif);
+  font-size: var(--eevenkoto-font-size-control-sm);
+  font-weight: var(--eevenkoto-font-weight-bold);
+  letter-spacing: 0.015em;
+  line-height: var(--eevenkoto-line-height-tight);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--eevenkoto-duration-2) var(--eevenkoto-ease-standard),
+    transform var(--eevenkoto-duration-2) var(--eevenkoto-ease-standard),
+    visibility var(--eevenkoto-duration-2) var(--eevenkoto-ease-standard);
+}
+
+.eevenkoto-map-pin__label::before {
+  content: '';
+  display: inline-block;
+  inline-size: 0.38em;
+  block-size: 0.38em;
+  background-color: var(--_eevenkoto-map-pin-label-border-color);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.eevenkoto-map-pin[data-label-dir='bottom'] .eevenkoto-map-pin__label {
+  inset-block-end: auto;
+  inset-block-start: calc(100% + var(--eevenkoto-space-2));
+  inset-inline-start: 50%;
+  transform: translate(-50%, -0.2rem);
+}
+
+.eevenkoto-map-pin[data-label-dir='right'] .eevenkoto-map-pin__label {
+  inset-block-end: auto;
+  inset-block-start: 50%;
+  inset-inline-start: calc(100% + var(--eevenkoto-space-2));
+  transform: translate(-0.2rem, -50%);
+}
+
+.eevenkoto-map-pin[data-label-dir='left'] .eevenkoto-map-pin__label {
+  inset-block-end: auto;
+  inset-block-start: 50%;
+  inset-inline-start: auto;
+  inset-inline-end: calc(100% + var(--eevenkoto-space-2));
+  transform: translate(0.2rem, -50%);
+}
+
+/* Show label on hover, focus, active/pressed, primary priority, detail zoom tier, or --label-always. */
+.eevenkoto-map-pin:not(.eevenkoto-map-pin--static):hover:not(:disabled):not([aria-disabled='true'])
+  .eevenkoto-map-pin__label,
+.eevenkoto-map-pin:focus-visible .eevenkoto-map-pin__label,
+.eevenkoto-map-pin--label-always .eevenkoto-map-pin__label,
+.eevenkoto-map-pin[data-priority='primary']:not(.eevenkoto-map-pin--label-never)
+  .eevenkoto-map-pin__label,
+[data-zoom-tier='detail']
+  .eevenkoto-map-pin:not(.eevenkoto-map-pin--label-never)
+  .eevenkoto-map-pin__label {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, 0);
+}
+
+.eevenkoto-map-pin[data-label-dir='right']:not(.eevenkoto-map-pin--static):hover:not(:disabled):not(
+    [aria-disabled='true']
+  )
+  .eevenkoto-map-pin__label,
+.eevenkoto-map-pin[data-label-dir='right']:focus-visible .eevenkoto-map-pin__label,
+.eevenkoto-map-pin[data-label-dir='right'].eevenkoto-map-pin--label-always .eevenkoto-map-pin__label,
+.eevenkoto-map-pin[data-label-dir='right'][data-priority='primary']:not(
+    .eevenkoto-map-pin--label-never
+  )
+  .eevenkoto-map-pin__label,
+[data-zoom-tier='detail']
+  .eevenkoto-map-pin[data-label-dir='right']:not(.eevenkoto-map-pin--label-never)
+  .eevenkoto-map-pin__label,
+.eevenkoto-map-pin[data-label-dir='left']:not(.eevenkoto-map-pin--static):hover:not(:disabled):not(
+    [aria-disabled='true']
+  )
+  .eevenkoto-map-pin__label,
+.eevenkoto-map-pin[data-label-dir='left']:focus-visible .eevenkoto-map-pin__label,
+.eevenkoto-map-pin[data-label-dir='left'].eevenkoto-map-pin--label-always .eevenkoto-map-pin__label,
+.eevenkoto-map-pin[data-label-dir='left'][data-priority='primary']:not(
+    .eevenkoto-map-pin--label-never
+  )
+  .eevenkoto-map-pin__label,
+[data-zoom-tier='detail']
+  .eevenkoto-map-pin[data-label-dir='left']:not(.eevenkoto-map-pin--label-never)
+  .eevenkoto-map-pin__label {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(0, -50%);
+}
+
+/* Active pin marker scales up (1.14x); clear its outer double-bezel halo in all 4 directions. */
+.eevenkoto-map-pin--active .eevenkoto-map-pin__label,
+.eevenkoto-map-pin[aria-pressed='true'] .eevenkoto-map-pin__label,
+.eevenkoto-map-pin[data-active='true'] .eevenkoto-map-pin__label {
+  opacity: 1;
+  visibility: visible;
+  transform: translate(-50%, -0.4rem);
+}
+
+.eevenkoto-map-pin[data-label-dir='bottom'].eevenkoto-map-pin--active .eevenkoto-map-pin__label,
+.eevenkoto-map-pin[data-label-dir='bottom'][aria-pressed='true'] .eevenkoto-map-pin__label,
+.eevenkoto-map-pin[data-label-dir='bottom'][data-active='true'] .eevenkoto-map-pin__label {
+  transform: translate(-50%, 0.4rem);
+}
+
+.eevenkoto-map-pin[data-label-dir='right'].eevenkoto-map-pin--active .eevenkoto-map-pin__label,
+.eevenkoto-map-pin[data-label-dir='right'][aria-pressed='true'] .eevenkoto-map-pin__label,
+.eevenkoto-map-pin[data-label-dir='right'][data-active='true'] .eevenkoto-map-pin__label {
+  transform: translate(0.45rem, -50%);
+}
+
+.eevenkoto-map-pin[data-label-dir='left'].eevenkoto-map-pin--active .eevenkoto-map-pin__label,
+.eevenkoto-map-pin[data-label-dir='left'][aria-pressed='true'] .eevenkoto-map-pin__label,
+.eevenkoto-map-pin[data-label-dir='left'][data-active='true'] .eevenkoto-map-pin__label {
+  transform: translate(-0.45rem, -50%);
+}
+
+.eevenkoto-map-pin--label-never .eevenkoto-map-pin__label {
+  display: none;
+}
+
+/* --- SIZES --- */
+
+.eevenkoto-map-pin--sm {
+  --eevenkoto-map-pin-size: 2.8rem;
+}
+
+.eevenkoto-map-pin--sm .eevenkoto-map-pin__glyph .eevenkoto-icon,
+.eevenkoto-map-pin--sm .eevenkoto-map-pin__glyph svg {
+  --eevenkoto-icon-size: 1.2rem;
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+}
+
+.eevenkoto-map-pin--sm .eevenkoto-map-pin__symbol {
+  font-size: var(--eevenkoto-font-size-control-sm);
+}
+
+/* --- TONES (all Tier 2 solid tuples for guaranteed contrast) --- */
+
+.eevenkoto-map-pin--tone-accent {
+  --eevenkoto-map-pin-bg: var(--eevenkoto-color-content-accent);
+  --eevenkoto-map-pin-text: var(--eevenkoto-color-surface-canvas);
+}
+
+.eevenkoto-map-pin--tone-info {
+  --eevenkoto-map-pin-bg: var(--eevenkoto-color-feedback-info-solid-background);
+  --eevenkoto-map-pin-text: var(--eevenkoto-color-feedback-info-solid-text);
+}
+
+.eevenkoto-map-pin--tone-success {
+  --eevenkoto-map-pin-bg: var(--eevenkoto-color-feedback-success-solid-background);
+  --eevenkoto-map-pin-text: var(--eevenkoto-color-feedback-success-solid-text);
+}
+
+.eevenkoto-map-pin--tone-caution {
+  --eevenkoto-map-pin-bg: var(--eevenkoto-color-feedback-caution-solid-background);
+  --eevenkoto-map-pin-text: var(--eevenkoto-color-feedback-caution-solid-text);
+}
+
+.eevenkoto-map-pin--tone-critical {
+  --eevenkoto-map-pin-bg: var(--eevenkoto-color-feedback-critical-solid-background);
+  --eevenkoto-map-pin-text: var(--eevenkoto-color-feedback-critical-solid-text);
+}
+
+.eevenkoto-map-pin--tone-admin {
+  --eevenkoto-map-pin-bg: var(--eevenkoto-color-feedback-admin-solid-background);
+  --eevenkoto-map-pin-text: var(--eevenkoto-color-feedback-admin-solid-text);
+}
+
+/* --- LIGHT ENAMEL VARIANT (e.g. Health & First Aid inverted tablet) --- */
+
+.eevenkoto-map-pin--light {
+  --eevenkoto-map-pin-bg: var(--eevenkoto-color-surface-raised);
+  --eevenkoto-map-pin-text: var(--eevenkoto-color-content-primary);
+  --eevenkoto-map-pin-border-color: var(--eevenkoto-color-control-primary-background);
+}
+
+.eevenkoto-map-pin--light.eevenkoto-map-pin--tone-accent {
+  --eevenkoto-map-pin-bg: var(--eevenkoto-color-surface-raised);
+  --eevenkoto-map-pin-text: var(--eevenkoto-color-content-accent);
+  --eevenkoto-map-pin-border-color: var(--eevenkoto-color-content-accent);
+}
+
+.eevenkoto-map-pin--light.eevenkoto-map-pin--tone-info {
+  --eevenkoto-map-pin-bg: var(--eevenkoto-color-surface-raised);
+  --eevenkoto-map-pin-text: var(--eevenkoto-color-feedback-info-text);
+  --eevenkoto-map-pin-border-color: var(--eevenkoto-color-feedback-info-icon);
+}
+
+.eevenkoto-map-pin--light.eevenkoto-map-pin--tone-success {
+  --eevenkoto-map-pin-bg: var(--eevenkoto-color-surface-raised);
+  --eevenkoto-map-pin-text: var(--eevenkoto-color-feedback-success-text);
+  --eevenkoto-map-pin-border-color: var(--eevenkoto-color-feedback-success-icon);
+}
+
+.eevenkoto-map-pin--light.eevenkoto-map-pin--tone-caution {
+  --eevenkoto-map-pin-bg: var(--eevenkoto-color-surface-raised);
+  --eevenkoto-map-pin-text: var(--eevenkoto-color-feedback-caution-text);
+  --eevenkoto-map-pin-border-color: var(--eevenkoto-color-feedback-caution-icon);
+}
+
+.eevenkoto-map-pin--light.eevenkoto-map-pin--tone-critical {
+  --eevenkoto-map-pin-bg: var(--eevenkoto-color-surface-raised);
+  --eevenkoto-map-pin-text: var(--eevenkoto-color-feedback-critical-text);
+  --eevenkoto-map-pin-border-color: var(--eevenkoto-color-feedback-critical-icon);
+}
+
+.eevenkoto-map-pin--light.eevenkoto-map-pin--tone-admin {
+  --eevenkoto-map-pin-bg: var(--eevenkoto-color-surface-raised);
+  --eevenkoto-map-pin-text: var(--eevenkoto-color-feedback-admin-text);
+  --eevenkoto-map-pin-border-color: var(--eevenkoto-color-feedback-admin-icon);
+}
+
+/* --- INTERACTION STATES (ZERO COORDINATE ANCHOR DRIFT + SILHOUETTE HALO) --- */
+
+.eevenkoto-map-pin:not(.eevenkoto-map-pin--static):hover:not(:disabled):not([aria-disabled='true']) {
+  z-index: 2;
+}
+
+.eevenkoto-map-pin:not(.eevenkoto-map-pin--static):hover:not(:disabled):not([aria-disabled='true'])
+  .eevenkoto-map-pin__marker {
+  transform: scale(1.08);
+  --eevenkoto-map-pin-border-color: var(--eevenkoto-color-boundary-focus-outer);
+}
+
+.eevenkoto-map-pin:focus-visible {
+  outline: none;
+  z-index: 3;
+}
+
+.eevenkoto-map-pin:focus-visible .eevenkoto-map-pin__plate-ring {
+  stroke-width: 11;
+  opacity: 1;
+}
+
+.eevenkoto-map-pin:focus-visible
+  .eevenkoto-map-pin__marker:not(:has(> .eevenkoto-map-pin__plate)) {
+  outline: 2px solid var(--eevenkoto-color-boundary-focus-outer);
+  outline-offset: 3px;
+  box-shadow:
+    0 0 0 2px var(--eevenkoto-color-boundary-focus-inner),
+    var(--_eevenkoto-map-pin-shadow);
+}
+
+.eevenkoto-map-pin--active,
+.eevenkoto-map-pin[aria-pressed='true'],
+.eevenkoto-map-pin[data-active='true'] {
+  z-index: 3;
+  --eevenkoto-map-pin-border-color: var(--eevenkoto-color-boundary-focus-outer);
+  --eevenkoto-map-pin-label-border-color: var(--eevenkoto-color-boundary-focus-outer);
+}
+
+.eevenkoto-map-pin--active .eevenkoto-map-pin__marker,
+.eevenkoto-map-pin[aria-pressed='true'] .eevenkoto-map-pin__marker,
+.eevenkoto-map-pin[data-active='true'] .eevenkoto-map-pin__marker {
+  transform: scale(1.14);
+}
+
+.eevenkoto-map-pin--active .eevenkoto-map-pin__plate-ring,
+.eevenkoto-map-pin[aria-pressed='true'] .eevenkoto-map-pin__plate-ring,
+.eevenkoto-map-pin[data-active='true'] .eevenkoto-map-pin__plate-ring {
+  stroke-width: 10.6;
+  opacity: 1;
+}
+
+.eevenkoto-map-pin--active .eevenkoto-map-pin__marker:not(:has(> .eevenkoto-map-pin__plate)),
+.eevenkoto-map-pin[aria-pressed='true']
+  .eevenkoto-map-pin__marker:not(:has(> .eevenkoto-map-pin__plate)),
+.eevenkoto-map-pin[data-active='true']
+  .eevenkoto-map-pin__marker:not(:has(> .eevenkoto-map-pin__plate)) {
+  box-shadow:
+    0 0 0 2px var(--_eevenkoto-map-pin-halo-color),
+    0 0 0 4px var(--_eevenkoto-map-pin-ring-color),
+    var(--_eevenkoto-map-pin-shadow);
+}
+
+.eevenkoto-map-pin:disabled,
+.eevenkoto-map-pin[aria-disabled='true'] {
+  cursor: not-allowed;
+  --eevenkoto-map-pin-bg: var(--eevenkoto-color-control-secondary-background-disabled);
+  --eevenkoto-map-pin-text: var(--eevenkoto-color-control-secondary-text-disabled);
+  --eevenkoto-map-pin-border-color: var(--eevenkoto-color-control-secondary-border-disabled);
+  --eevenkoto-map-pin-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eevenkoto-map-pin__marker,
+  .eevenkoto-map-pin__plate-ring,
+  .eevenkoto-map-pin__plate-body,
+  .eevenkoto-map-pin__label {
+    transition: none;
+  }
+
+  .eevenkoto-map-pin:not(.eevenkoto-map-pin--static):hover:not(:disabled):not([aria-disabled='true'])
+    .eevenkoto-map-pin__marker {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .eevenkoto-map-pin__marker:not(:has(> .eevenkoto-map-pin__plate)) {
+    background: ButtonFace;
+    color: ButtonText;
+    border-color: ButtonText;
+    box-shadow: none;
+  }
+
+  .eevenkoto-map-pin__plate {
+    filter: none;
+  }
+
+  .eevenkoto-map-pin__plate-halo {
+    stroke: Canvas;
+  }
+
+  .eevenkoto-map-pin__plate-body {
+    fill: ButtonFace;
+    stroke: ButtonText;
+  }
+
+  .eevenkoto-map-pin__plate-bezel {
+    stroke: ButtonText;
+  }
+
+  .eevenkoto-map-pin__glyph {
+    color: ButtonText;
+  }
+
+  .eevenkoto-map-pin--active .eevenkoto-map-pin__plate-body,
+  .eevenkoto-map-pin[aria-pressed='true'] .eevenkoto-map-pin__plate-body,
+  .eevenkoto-map-pin[data-active='true'] .eevenkoto-map-pin__plate-body,
+  .eevenkoto-map-pin--active .eevenkoto-map-pin__plate-ring,
+  .eevenkoto-map-pin[aria-pressed='true'] .eevenkoto-map-pin__plate-ring,
+  .eevenkoto-map-pin[data-active='true'] .eevenkoto-map-pin__plate-ring {
+    stroke: Highlight;
+  }
+
+  .eevenkoto-map-pin__label {
+    background: Canvas;
+    color: CanvasText;
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+}

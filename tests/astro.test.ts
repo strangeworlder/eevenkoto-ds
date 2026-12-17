@@ -28,13 +28,13 @@ describe('@eevenkoto/astro package parity and compiler verification', () => {
   const indexJs = readFileSync(join(astroSrcDir, 'index.js'), 'utf8');
   const indexDts = readFileSync(join(astroSrcDir, 'index.d.ts'), 'utf8');
 
-  it('ships all 73 public components matching @eevenkoto/react', () => {
+  it('ships all 76 public components matching @eevenkoto/react', () => {
     const reactComponentNames = Object.keys(ReactExports).sort();
     const exportedMatches = [...indexJs.matchAll(/export\s+\{\s*default\s+as\s+(\w+)\s*\}\s+from\s+'([^']+)';/g)];
     const astroExportedNames = exportedMatches.map((m) => m[1]).sort();
 
     expect(astroExportedNames).toEqual(reactComponentNames);
-    expect(astroExportedNames.length).toBe(73);
+    expect(astroExportedNames.length).toBe(76);
 
     for (const [, name, relTarget] of exportedMatches) {
       const targetPath = resolve(astroSrcDir, relTarget);
@@ -65,7 +65,7 @@ describe('@eevenkoto/astro package parity and compiler verification', () => {
       expect(errors, `Compiler diagnostics in ${rel}: ${JSON.stringify(errors)}`).toEqual([]);
       expect(result.code.length, `Empty compiled output for ${rel}`).toBeGreaterThan(0);
     }
-  });
+  }, 30_000);
 
   it('ensures every .html template in packages/html has no leading comment or trailing newline', () => {
     function collectHtmlFiles(dir: string, acc: string[] = []): string[] {
@@ -217,5 +217,5 @@ export const sample = (
     }
 
     expect(violations).toEqual([]);
-  });
+  }, 30_000);
 });

@@ -101,5 +101,8 @@ export { EntityPreview, type EntityPreviewProps } from './domain/molecules/Entit
 export { ReadAloudBox, type ReadAloudBoxProps } from './domain/molecules/ReadAloudBox';
 export { NpcCard, type NpcCardProps } from './domain/molecules/NpcCard';
 export { MapFrame, type MapFrameProps } from './domain/molecules/MapFrame';
+export { MapPin, type MapPinProps } from './domain/atoms/MapPin';
+export { MapRail, type MapRailProps } from './domain/molecules/MapRail';
+export { MapExplorer, type MapExplorerProps } from './domain/organisms/MapExplorer';
 export { NpcCardGrid, type NpcCardGridProps } from './domain/organisms/NpcCardGrid';
 export { ContentGate, type ContentGateProps } from './domain/organisms/ContentGate';

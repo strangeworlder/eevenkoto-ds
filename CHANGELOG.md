@@ -2,7 +2,42 @@
 
 All notable changes to the `@eevenkoto/*` packages are documented here.
 
-Published package version is **0.15.0**.
+Published package version is **0.17.0**.
+
+## 0.17.0
+
+Minor release publishing the **1920s Baedeker & Art Deco Atlas** interactive cartography suite to npm alongside doubled engraved icon coverage and self-contained offline documentation inside every published package across `@eevenkoto/{css,core,html,react,vue,astro}`.
+
+> **Note on `0.16.0` → `0.17.0`:** The `0.16.0` npm publish preceded the interactive cartography additions; the full interactive map suite (see [`docs/migration-0.16-interactive-maps.md`](docs/migration-0.16-interactive-maps.md) and the `0.16.0` notes below) ships to npm in **`0.17.0`**.
+
+### Added
+
+- **Offline package documentation (`@eevenkoto/{css,core,html,react,vue,astro}`):** Every published npm package now bundles version-locked, framework-tailored agent & consumer documentation (`llms.txt` and `docs/*.md`, exported via `./llms.txt` and `./docs/*`), generated deterministically by `scripts/generate-package-docs.mjs` via `npm run generate:llms` (`@eevenkoto/css`: `tokens.md`, `components.md`, `recipes.md`; `@eevenkoto/core`: `api.md`, `recipes.md`; `@eevenkoto/{html,react,vue,astro}`: `components.md`, `recipes.md`). Updated all package `README.md` files, root `README.md`, `AGENTS.md`, and Storybook `Foundations/Packages` to document the offline exports.
+- **Engraved icon catalog doubled (`@eevenkoto/core`):** Expanded `ICON_NAMES` / `iconPaths` (`tokens/icons`) from **46** to **92** 16×16 single-path `fill="currentColor"` silhouettes (`42` → `88` in `BUTTON_ICON_NAMES`), adding 46 cartographic, architectural, equipment, and worldbuilding icons: `anchor`, `bank`, `baseball`, `bed`, `book`, `book-open`, `brightness`, `broadcast`, `cable-car`, `carpet`, `chemical`, `comment`, `compass`, `diamond`, `door`, `drafting-compass`, `exclamation`, `fire`, `flag`, `frost`, `gate`, `gem`, `heart`, `heartbeat`, `home`, `industry`, `key`, `lighthouse`, `magic-hat`, `mask`, `monument`, `moonset`, `music`, `paw`, `playcard`, `radar-chart`, `ramen`, `scale`, `ship`, `signal-tower`, `train`, `tree`, `volleyball`, `wall-clock`, `watchtower`, and `water-pump`.
+- **Interactive cartography suite (`@eevenkoto/{css,core,html,react,vue,astro}`):** Ships `MapPin`, `MapRail`, `MapExplorer`, the upgraded Baedeker `MapFrame`, `Chip[aria-pressed='true']`, `@eevenkoto/html/dom` map sync helpers, and `--eevenkoto-map-*` tokens to npm (see [`docs/migration-0.16-interactive-maps.md`](docs/migration-0.16-interactive-maps.md) and `0.16.0` details below).
+
+### Changed
+
+- **Build & verification order (`package.json`):** Updated `npm run ci` to run `generate:llms` before `vitest run` so `tests/docs.test.ts` always validates freshly generated `llms.txt`, `llms-full.txt`, and per-package `docs/*.md` files.
+
+## 0.16.0
+
+> **Consuming site upgrade instructions:** See [`docs/migration-0.16-interactive-maps.md`](docs/migration-0.16-interactive-maps.md) for the `0.15.0` → `0.16.0` interactive cartography guide (`MapPin`, `MapRail`, `MapExplorer`, Baedeker `MapFrame` upgrade, `Chip[aria-pressed='true']`, and `@eevenkoto/html/dom` map sync helpers).
+
+Minor release introducing Eevenkoto's 1920s **Baedeker & Art Deco Atlas** interactive cartography stack across `@eevenkoto/{css,core,html,react,vue,astro}`.
+
+### Added
+
+- **`MapPin` (`@eevenkoto/{css,core,html,react,vue,astro}`):** 1920s Art Deco / Baedeker cartographic markers (`@eevenkoto/css/map-pin.css`) with **14 distinct vector silhouettes** (`MAP_PIN_SHAPES` / `mapPinShapePaths`: `scoop`, `chamfer`, `shield`, `octagon`, `hexagon`, `circle`, `double-circle`, `square`, `arch`, `triangle`, `diamond`, `oval`, `dot`, `route`), solid & light enamel variants (`variant="solid" | "light"`), dashed subterranean border (`dashed`), 4 collision-free Playbill Stamp label directions (`labelDirection` / `data-label-dir="top | right | bottom | left"`), semantic zoom tiering (`priority="primary | secondary"` with `[data-zoom-tier="overview | detail"]`), static route badge mode (`interactive={false}`), opt-in coordinate needle stem (`pointer`), ≥40×40px touch targets, zoom counter-scaling (`--eevenkoto-map-stage-inv-scale`), and **0px coordinate anchor drift** on hover/active states.
+- **`MapRail` (`@eevenkoto/{css,core,html,react,vue,astro}`):** Reading-companion cartographic locator (`@eevenkoto/css/map-rail.css`) supporting `variant="rail"` (1920s pocket-guidebook locator card with Playbill Stamp active-region readout), `variant="floating"` (narrow-viewport scooped two-compartment Art Deco ticket-stub trigger plaque — replacing generic rounded pills), and `variant="auto"` (`64rem` responsive switch), with `triggerAttributes`, `activeLabelAttributes`, and `activeNameAttributes` forwarding.
+- **`MapExplorer` (`@eevenkoto/{css,core,html,react,vue,astro}`):** 1920s Cartographer's Light-Table / Brass-Trimmed Atlas Folio organism (`@eevenkoto/css/map-explorer.css`) supporting native `<dialog>` lightbox (`mode="dialog"`) and embedded workbench (`mode="inline"`), parchment-grained cartouche header, categorized `regions` | `layers` instrument ribbon (`regionsLabel` / `layersLabel`), optical neatline viewport with brass corner registration marks, unified vertical surveyor zoom bar, 4-segment alternating lithograph scale bar, collapsible `Panel` legend, responsive Calling Card detail dock, and targeted `*Attributes` forwarding for headless gesture engines.
+- **Map DOM sync helpers (`@eevenkoto/html/dom`):** Added SSR-safe helpers `syncMapStage`, `syncMapScaleBar`, `syncMapPin`, and `syncMapFloatingTrigger`.
+- **Shared cartographic override tokens (`@eevenkoto/css`):** Added `--eevenkoto-map-canvas-bg`, `--eevenkoto-map-highlight-stroke`, `--eevenkoto-map-highlight-fill`, `--eevenkoto-map-stage-*`, and `--eevenkoto-map-scale-bar-width` fallback chains across `map-frame.css`, `map-pin.css`, `map-rail.css`, and `map-explorer.css`.
+
+### Changed (backwards compatible)
+
+- **`MapFrame` (`@eevenkoto/{css,core,html,react,vue,astro}`):** Upgraded appearance to Eevenkoto's 1920s Baedeker lithograph plate silhouette (`0` guillotine trim, `4px` paper margin, concave-scooped inner passe-partout, parchment-grained cartouche header with brass rule, optical corner registration ticks, `forced-colors` support) and added `actions` / `actionsHtml`, `inset` / `insetHtml`, `footer` / `footerHtml`, and `interactive` props.
+- **`Chip` (`@eevenkoto/css`):** Added `.eevenkoto-chip[aria-pressed='true']` parity alongside `.eevenkoto-chip--selected` so headless ARIA toggle engines update visual selected states without manual BEM class toggling.
 
 ## 0.15.0
 

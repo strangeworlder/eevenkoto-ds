@@ -81,6 +81,9 @@ export { default as EntityPreview } from './domain/molecules/EntityPreview.astro
 export { default as ReadAloudBox } from './domain/molecules/ReadAloudBox.astro';
 export { default as NpcCard } from './domain/molecules/NpcCard.astro';
 export { default as MapFrame } from './domain/molecules/MapFrame.astro';
+export { default as MapPin } from './domain/atoms/MapPin.astro';
+export { default as MapRail } from './domain/molecules/MapRail.astro';
+export { default as MapExplorer } from './domain/organisms/MapExplorer.astro';
 export { default as NpcCardGrid } from './domain/organisms/NpcCardGrid.astro';
 export { default as ContentGate } from './domain/organisms/ContentGate.astro';
 

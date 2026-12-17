@@ -1,14 +1,15 @@
 # Eevenkoto Design System
 
-> Framework-free tokens and components (CSS → core → html/react/vue/astro). Feed this file to an agent as a starting map. Generated 2026-11-17 — do not edit by hand (`npm run generate:llms`).
+> Framework-free tokens and components (CSS → core → html/react/vue/astro). Feed this file to an agent as a starting map. Generated 2026-12-17 — do not edit by hand (`npm run generate:llms`).
 
 ## Using the system
 
-- [llms-full.txt](/llms-full.txt): generated one-shot body (package READMEs + Tokens + Typography + Packages + Consumer Migration Guides)
+- **Installed npm packages (offline, version-locked):** Every `@eevenkoto/*` package ships `llms.txt` + `docs/*.md` inside `node_modules/@eevenkoto/<pkg>/` (e.g. `node_modules/@eevenkoto/astro/llms.txt`, `node_modules/@eevenkoto/css/llms.txt`)
+- [llms-full.txt](/llms-full.txt): generated one-shot body (package READMEs + Tokens + Typography + Packages + Composition Recipes + Consumer Migration Guides)
 - [@eevenkoto/css README](/?path=/docs/foundations-packages--docs): install narrative, theming, and consume/never rules
 - [Tokens catalog](/?path=/docs/foundations-tokens--docs): live swatches, typography, spacing, motion, layering, and icons in Storybook
 - [Typography](/?path=/docs/foundations-typography--docs): semantic type roles and line heights
-- [Composition recipes](/?path=/docs/foundations-composition-recipes--docs): status banner, readiness legend, adventure meta card, swatch tray, version comparison
+- [Composition recipes](/?path=/docs/foundations-composition-recipes--docs): status banner, readiness legend, adventure meta card, highlight tiles, swatch tray, version comparison
 
 ## Authoring in this repo
 

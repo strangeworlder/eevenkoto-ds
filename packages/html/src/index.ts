@@ -178,6 +178,12 @@ export {
 } from './domain/molecules/read-aloud-box/renderReadAloudBox';
 export { renderNpcCard, type NpcCardProps } from './domain/molecules/npc-card/renderNpcCard';
 export { renderMapFrame, type MapFrameProps } from './domain/molecules/map-frame/renderMapFrame';
+export { renderMapPin, type MapPinProps } from './domain/atoms/map-pin/renderMapPin';
+export { renderMapRail, type MapRailProps } from './domain/molecules/map-rail/renderMapRail';
+export {
+  renderMapExplorer,
+  type MapExplorerProps,
+} from './domain/organisms/map-explorer/renderMapExplorer';
 export {
   renderNpcCardGrid,
   type NpcCardGridProps,

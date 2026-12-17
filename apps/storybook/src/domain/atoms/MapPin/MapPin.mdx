@@ -1,0 +1,156 @@
+import { Meta, Canvas, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as MapPinStories from './MapPin.stories';
+
+<Meta of={MapPinStories} />
+
+# MapPin
+
+**MapPin** renders a 1920s Art Deco / Baedeker cartographic marker positioned on a map stage. Category meaning is carried simultaneously by **14 distinct vector silhouettes**, **solid/light enamel contrast**, and **engraved glyphs or numerals** — ensuring instant readability over colorful district fills and for color-vision-deficient readers.
+
+```html
+<button
+  type="button"
+  class="eevenkoto-map-pin eevenkoto-map-pin--positioned eevenkoto-map-pin--shape-shield eevenkoto-map-pin--tone-info"
+  aria-label="Kaartin kasarmi"
+  aria-pressed="false"
+  data-active="false"
+  data-label-dir="right"
+  data-priority="primary"
+  style="--eevenkoto-map-pin-x:49%;--eevenkoto-map-pin-y:36%"
+>
+  <span class="eevenkoto-map-pin__marker" aria-hidden="true">…</span>
+  <span class="eevenkoto-map-pin__label" aria-hidden="true">Kaartin kasarmi</span>
+</button>
+```
+
+## Key features
+
+- **14 distinct silhouettes (`MAP_PIN_SHAPES`)**: `scoop` (default; Science & Academy), `chamfer` (Administration & Gates), `shield` (Security & Guard), `octagon` (Transit & Ascent), `hexagon` (Heavy Industry), `circle` (Culture & History), `double-circle` (Technical Utility & numbered Adventure pins `1`, `II`), `square` (Health & First Aid with `variant="light"`), `arch` (Underground & Ruins; add `dashed` for tunnel entrances), `triangle` (Conflict & Hazards), `diamond` (Commerce & Services), `oval` (Arenas), `dot` (Bridges & route waypoints), and `route` (horizontal 1920s enamel transit line plates `L4`, `M1`, `V1` — zero `9999px` pills and no pointer stem).
+- **4 collision-free Playbill Stamp label directions**: `labelDirection` / `data-label-dir="top | right | bottom | left"` positions the plaque in any quadrant; headless map engines can update `data-label-dir` dynamically at runtime.
+- **Semantic zoom tiering**: `priority="primary"` (`data-priority="primary"`) keeps key landmarks labeled in `[data-zoom-tier="overview"]`, while `priority="secondary"` stays quiet until hover, focus, active selection, or `[data-zoom-tier="detail"]`.
+- **Immovable geographic anchor (`0px` drift)**: default center-anchored pins (`translate(-50%, -50%)`) and opt-in `pointer` stem pins (`translate(-50%, -100%)`) scale from their exact geographic origin with zero `translateY` shift on hover or selection.
+- **Zoom counter-scaling & touch targets**: automatically scales by `var(--eevenkoto-map-stage-inv-scale, calc(1 / var(--eevenkoto-map-stage-scale, 1)))` while maintaining an invisible `≥ 40×40px` WCAG 2.2 AA touch target on interactive pins (`interactive={false}` renders a static `<span>` for non-clickable route plaques).
+
+<Canvas of={MapPinStories.ShapeCatalog} />
+
+<Canvas of={MapPinStories.LabelDirectionsAndZoom} />
+
+<Canvas of={MapPinStories.SmallPointerAndDisabled} />
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `label` | `string` | required | Accessible `aria-label` and Playbill Stamp label plaque text. |
+| `x` / `y` | `number \| string` | — | Stage coordinates (numbers become `px`, strings like `'48%'` pass through). Adds `--positioned`. |
+| `shape` | `MapPinShape` | `'scoop'` | Vector silhouette geometry (`scoop`, `chamfer`, `shield`, `octagon`, `hexagon`, `circle`, `double-circle`, `square`, `arch`, `triangle`, `diamond`, `oval`, `dot`, `route`). |
+| `variant` | `'solid' \| 'light'` | `'solid'` | Enamel fill treatment (`'light'` renders a raised bright plate with colored border & glyph, e.g. Health & First Aid). |
+| `dashed` | `boolean` | `false` | Dashed outer silhouette and label plaque border for subterranean features (e.g. tunnel mouths). |
+| `icon` | `IconName` | `'pin'` | Engraved glyph from `@eevenkoto/core` `ICON_NAMES` (omitted by default on `dot` and `oval`). |
+| `symbol` | `string` | — | Short cartographic code or numeral (e.g. `'1'`, `'II'`, `'L4'`). Takes precedence over the default `'pin'` glyph. |
+| `iconHtml` | `string` | — | Trusted custom inline SVG glyph escape hatch (slot `icon` / `children` in Astro/Vue/React). |
+| `tone` | `'default' \| 'accent' \| 'info' \| 'success' \| 'caution' \| 'critical' \| 'admin'` | `'default'` | Tier 2 solid/light color tuple for the enamel fill. |
+| `size` | `'sm' \| 'md'` | `'md'` | Medallion size (`2.8rem` vs `3.6rem`; interactive touch target stays ≥40px). |
+| `active` | `boolean` | `false` | Sets `aria-pressed="true"`, `data-active="true"`, silhouette double-bezel halo, and visible label plaque without shifting coordinates. |
+| `showLabel` | `'hover' \| 'always' \| 'never'` | `'hover'` | Label plaque visibility policy. |
+| `labelDirection` | `'top' \| 'right' \| 'bottom' \| 'left'` | `'top'` | Collision-avoidance direction written to `data-label-dir`. |
+| `priority` | `'primary' \| 'secondary'` | — | Semantic zoom tiering written to `data-priority`. |
+| `pointer` | `boolean` | `false` | Opt-in downward coordinate stem (`translate(-50%, -100%)`); ignored on `route` and `dot`. |
+| `interactive` | `boolean` | `true` | Renders `<button type="button">` when `true`, or non-interactive `<span role="img">` when `false`. |
+| `accentColor` | `string` | — | Custom pigment assigned to `--eevenkoto-map-pin-accent` (auto-contrasts via `contrast-color()`). |
+| `disabled` | `boolean` | `false` | Disables interaction using opaque disabled control tokens. |
+
+<ArgTypes of={MapPinStories} />
+
+### Public CSS override tokens
+
+| Token | Purpose |
+| --- | --- |
+| `--eevenkoto-map-pin-bg` | Enamel fill (`--eevenkoto-map-pin-accent` or `control-primary-background`) |
+| `--eevenkoto-map-pin-accent` | Custom category pigment (auto-contrasts foreground when `contrast-color()` is supported) |
+| `--eevenkoto-map-pin-text` | Glyph or symbol ink (`control-primary-text`) |
+| `--eevenkoto-map-pin-border-color` | Medallion outer border (`boundary-strong`) |
+| `--eevenkoto-map-pin-bezel-color` | Inner engraved hairline bezel |
+| `--eevenkoto-map-pin-halo-color` | Outer contrast halo ring (`surface-canvas`) |
+| `--eevenkoto-map-pin-size` | Medallion dimension (`3.6rem` default, `2.8rem` when `--sm`) |
+| `--eevenkoto-map-pin-radius` | Scooped corner radius for CSS plate / `route` (`radius-sm`) |
+| `--eevenkoto-map-pin-shadow` | Cardstock elevation shadow |
+| `--eevenkoto-map-pin-label-bg` / `--eevenkoto-map-pin-label-text` | Playbill Stamp label plaque fill (`surface-raised`) and ink (`content-primary`) |
+| `--eevenkoto-map-pin-label-border-color` / `--eevenkoto-map-pin-label-inline-border-color` | Label top/bottom rule (`content-accent`) and side hairlines (`boundary-strong`) |
+| `--eevenkoto-map-pin-ring-color` | Selected silhouette double-bezel ring (`boundary-focus-outer`) |
+| `--eevenkoto-map-pin-x` / `--eevenkoto-map-pin-y` | Stage anchor coordinates (`50%` fallback when `--positioned`) |
+
+## Framework packages
+
+`map-pin.css` imports `icon.css` automatically.
+
+```ts
+import '@eevenkoto/css/styles.css';
+import '@eevenkoto/css/map-pin.css';
+import { renderMapPin } from '@eevenkoto/html';
+
+renderMapPin({
+  label: 'Kallion kirkko',
+  shape: 'circle',
+  icon: 'monogram',
+  labelDirection: 'top',
+  priority: 'primary',
+  x: '50%',
+  y: '31%',
+});
+```
+
+```tsx
+import '@eevenkoto/css/styles.css';
+import '@eevenkoto/css/map-pin.css';
+import { MapPin } from '@eevenkoto/react';
+
+<MapPin
+  label="Raitiolinja 4"
+  shape="route"
+  symbol="L4"
+  accentColor="#235b96"
+  interactive={false}
+  x="70%"
+  y="43%"
+/>
+```
+
+```vue
+<script setup>
+import '@eevenkoto/css/styles.css';
+import '@eevenkoto/css/map-pin.css';
+import { MapPin } from '@eevenkoto/vue';
+</script>
+
+<template>
+  <MapPin
+    label="Alatorin tunneli"
+    shape="arch"
+    :dashed="true"
+    icon="door"
+    label-direction="left"
+    x="32%"
+    y="53%"
+  />
+</template>
+```
+
+```astro
+---
+import '@eevenkoto/css/styles.css';
+import '@eevenkoto/css/map-pin.css';
+import { MapPin } from '@eevenkoto/astro';
+---
+
+<MapPin
+  label="Ensiapuasema"
+  shape="square"
+  variant="light"
+  tone="critical"
+  icon="heartbeat"
+  labelDirection="right"
+  x="58%"
+  y="73%"
+/>
+```

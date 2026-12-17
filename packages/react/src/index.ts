@@ -264,6 +264,13 @@ export {
 } from './domain/molecules/ReadAloudBox';
 export { NpcCard, type NpcCardComponentProps, type NpcCardProps } from './domain/molecules/NpcCard';
 export { MapFrame, type MapFrameComponentProps, type MapFrameProps } from './domain/molecules/MapFrame';
+export { MapPin, type MapPinComponentProps, type MapPinProps } from './domain/atoms/MapPin';
+export { MapRail, type MapRailComponentProps, type MapRailProps } from './domain/molecules/MapRail';
+export {
+  MapExplorer,
+  type MapExplorerComponentProps,
+  type MapExplorerProps,
+} from './domain/organisms/MapExplorer';
 export {
   NpcCardGrid,
   type NpcCardGridComponentProps,

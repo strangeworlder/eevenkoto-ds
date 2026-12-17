@@ -28,7 +28,7 @@ export const DoDont = ({ do: doContent, dont: dontContent, doCaption, dontCaptio
 
 # Icon
 
-Inline SVG **chrome** on a 16×16 viewBox: size ladder + 1920s engraved single-path `fill="currentColor"` silhouettes (`46` glyphs in `ICON_NAMES`, `42` in `BUTTON_ICON_NAMES`). Icon does **not** own the glyph list.
+Inline SVG **chrome** on a 16×16 viewBox: size ladder + 1920s engraved single-path `fill="currentColor"` silhouettes (`92` glyphs in `ICON_NAMES`, `88` in `BUTTON_ICON_NAMES`). Icon does **not** own the glyph list.
 
 Names and path data are **tokens** in `@eevenkoto/core` (`tokens/icons`: `ICON_NAMES`, `iconPaths`, `BUTTON_ICON_NAMES`). See the full catalog under [Foundations → Tokens → Icons](?path=/docs/foundations-tokens--docs#icons).
 
@@ -97,9 +97,9 @@ Chrome needs the same glyphs in Button, adornments, and product UI without each 
 
 | Export | Role |
 | --- | --- |
-| `ICON_NAMES` | Ordered inventory (**46** glyphs) |
+| `ICON_NAMES` | Ordered inventory (**92** glyphs) |
 | `iconPaths` | `Record<IconName, string>` (16×16 engraved `fill="currentColor"` `d`) |
-| `BUTTON_ICON_NAMES` | Subset Button may use (**42** glyphs — excludes `chevron-down`, `chevron-right`, `chevron-left`, `chevron-up`) |
+| `BUTTON_ICON_NAMES` | Subset Button may use (**88** glyphs — excludes `chevron-down`, `chevron-right`, `chevron-left`, `chevron-up`) |
 | `IconName` / `ButtonIconName` | Derived types |
 
 Canonical path aliases in `iconPaths`: `arrow` === `arrow-right`, `close` === `x`, `refresh` === `reroll`, `swords` === `blades`, and `sword` === `revolver` (use `'blades'` or `'swords'` for edged weapons; `'revolver'` for firearms).

@@ -1,10 +1,12 @@
 {
   "name": "@eevenkoto/html",
-  "version": "0.15.0",
+  "version": "0.17.0",
   "description": "Eevenkoto vanilla HTML renderers (canonical markup API)",
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "llms.txt",
+    "docs"
   ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -17,17 +19,19 @@
     "./dom": {
       "types": "./dist/dom.d.ts",
       "import": "./dist/dom.js"
-    }
+    },
+    "./llms.txt": "./llms.txt",
+    "./docs/*": "./docs/*"
   },
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch"
   },
   "dependencies": {
-    "@eevenkoto/core": "0.15.0"
+    "@eevenkoto/core": "0.17.0"
   },
   "peerDependencies": {
-    "@eevenkoto/css": "0.15.0"
+    "@eevenkoto/css": "0.17.0"
   },
   "peerDependenciesMeta": {
     "@eevenkoto/css": {

@@ -98,4 +98,4 @@ Canonical names live in Storybook **Foundations/Glossary** (`apps/storybook/src/
 
 ## Agent feed-in files
 
-`llms.txt` / `llms-full.txt` are **generated** from package READMEs, foundations MDX, and a short Why/When/API index per component (`npm run generate:llms`). Storybook serves them at `/llms.txt` and `/llms-full.txt` (and copies `AGENTS.md` to `/AGENTS.md`). Do not hand-edit the generated files — change the MDX/README sources and regenerate (also runs automatically before `storybook` / `build-storybook`).
+`llms.txt` / `llms-full.txt` (at repo root and Storybook `/llms.txt` / `/llms-full.txt`) AND per-package offline consumer docs (`packages/<pkg>/llms.txt` + `packages/<pkg>/docs/*.md`, shipped in every published npm tarball and exported as `./llms.txt` and `./docs/*`) are **generated** from package READMEs, foundations MDX, component MDX, CSS tokens, and source files via `npm run generate:llms`. Storybook also copies `AGENTS.md` to `/AGENTS.md`. Do not hand-edit any generated files — change the MDX/README/source files and regenerate (also runs automatically in `npm run ci` and before `storybook` / `build-storybook`).

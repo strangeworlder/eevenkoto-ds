@@ -37,24 +37,36 @@ import { Button, Flow, Heading, Paragraph, Prose } from '@eevenkoto/vue';
 ### Core
 
 - Atoms: `Avatar`, `Badge`, `Button`, `Caption`, `Checkbox`, `Chip`, `Divider`, `Frame`, `Heading`, `Icon`, `Image`, `InlineRef`, `Input`, `LinkButton`, `ListItem`, `Paragraph`, `Popover`, `ProgressBar`, `Property`, `Radio`, `Scroll`, `Select`, `Stat`, `StatusDot`, `Swatch`, `TableCell`, `Toast`
-- Molecules: `Card`, `Catalog`, `CatalogTile`, `CheckboxGroup`, `ChipGroup`, `Disclosure`, `Field`, `FloatingBanner`, `Flow`, `List`, `Menu`, `Notice`, `PropertyList`, `Prose`, `RadioGroup`, `SectionHeader`, `SegmentedControl`, `Stepper`, `Table`, `TableOfContents`, `TooltipCard`
+- Molecules: `Card`, `Catalog`, `CatalogTile`, `CheckboxGroup`, `ChipGroup`, `Disclosure`, `Field`, `FloatingBanner`, `Flow`, `List`, `Menu`, `Notice`, `Panel`, `PropertyList`, `Prose`, `RadioGroup`, `SectionHeader`, `SegmentedControl`, `Stepper`, `SwatchButton`, `Table`, `TableOfContents`, `TooltipCard`
 - Organisms: `AccountMenu`, `TableShell`, `TierCard`, `Workshop`
 
 `Button` = in-page action. `LinkButton` = prominent URL CTA or standalone action link (`primary` / `secondary` / `ghost`; `href` required; import `@eevenkoto/css/link-button.css`). Never put `href` on `Button`. Inline terms use `InlineRef` / `EntityRef`.
 
 ### Domain
 
-- Atoms: `AbilityName`, `EntityRef`
-- Molecules: `AbilityScore`, `ContentTable`, `DocumentHeader`, `EntityPreview`, `LicenseBar`, `MapFrame`, `NpcCard`, `ReadAloudBox`, `StatblockFeature`, `StatblockSection`
-- Organisms: `AbilityScoreGroup`, `ContentGate`, `EquipmentBlock`, `EquipmentWorkshop`, `NpcCardGrid`, `Spellblock`, `Statblock`
+- Atoms: `AbilityName`, `EntityRef`, `MapPin`
+- Molecules: `AbilityScore`, `ContentTable`, `DocumentHeader`, `EntityPreview`, `LicenseBar`, `MapFrame`, `MapRail`, `NpcCard`, `ReadAloudBox`, `StatblockFeature`, `StatblockSection`
+- Organisms: `AbilityScoreGroup`, `ContentGate`, `EquipmentBlock`, `EquipmentWorkshop`, `MapExplorer`, `NpcCardGrid`, `Spellblock`, `Statblock`
 
 `Flow` / `Prose` / `Frame` / `Scroll` / `TableShell` use the default slot (not a `content` string like `@eevenkoto/html`). Composed molecules and organisms also expose named slots (`header`, `headerActions`, `footer`, `icon`, `badge`, `action`, `actions`, `caption`, `summaryLead`, `summaryMeta`, `controls`, `toolbar`, `preview`). Compose Prose with Flow for bare-tag reading content. `EquipmentBlock` (like `Statblock` and `Spellblock`) composes companion stylesheets alongside `@eevenkoto/css/equipment-block.css` (`heading.css`, plus `caption.css`, `badge.css`, `chip.css`, `list.css`, `notice.css`, `button.css`, and `ability-name.css` for the sections you render). CamelCase props become kebab-case in templates (`typeLine` → `type-line`).
 
+## Bundled docs & AI agent instructions
+
+This package ships version-locked offline documentation directly inside `node_modules/@eevenkoto/vue/`:
+
+- [`llms.txt`](./llms.txt) — Consumer & agent entrypoint: rules, visual form language, quick component chooser, and full 76-component directory
+- [`docs/components.md`](./docs/components.md) — All 76 components: Vue SFC snippets, named `#slot` maps, required CSS imports, props, When/Do/Don't, comparisons, and public `--eevenkoto-<component>-*` override tokens
+- [`docs/recipes.md`](./docs/recipes.md) — Composition recipes, class entry recipe, print columns, scope decisions, and glossary
+
+Add this line to your consuming project's `AGENTS.md` (or agent rules):
+
+```md
+Before building UI, read `node_modules/@eevenkoto/vue/llms.txt` and `node_modules/@eevenkoto/css/llms.txt`.
+```
+
 ## Related
 
-- `@eevenkoto/css` — styles (required for appearance; consume / never rules and theming live there)
+- `@eevenkoto/css` — styles (required for appearance; bundled `llms.txt` and `docs/tokens.md` live there)
 - `@eevenkoto/html` — reference vanilla renderers
 - `@eevenkoto/react` / `@eevenkoto/astro` — React and Astro equivalents
-- Repo `CHANGELOG.md`, `docs/migration-0.14-calling-card-surfaces.md`, `docs/migration-0.13-playbill-chrome-and-icons.md`, `docs/migration-0.12-frontend-gap-resolution.md`, and `docs/migration-token-architecture-and-a11y.md` — upgrade & token migration checklists for consuming sites
-
-For agents: feed Storybook `/llms.txt` or `/llms-full.txt` (generated via `npm run generate:llms`).
+- DS repo `CHANGELOG.md` and `docs/migration-*.md` (0.12–0.16) — upgrade checklists for consuming sites (also in Storybook `/llms-full.txt`)

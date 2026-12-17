@@ -66,7 +66,7 @@
 
 .eevenkoto-chip:hover:not(:disabled):not([aria-disabled='true']):not(
     .eevenkoto-chip--selected
-  ) {
+  ):not([aria-pressed='true']) {
   --eevenkoto-chip-bg: var(--eevenkoto-color-control-secondary-background-hover);
 }
 
@@ -75,14 +75,16 @@
   outline-offset: 2px;
 }
 
-.eevenkoto-chip--selected {
+.eevenkoto-chip--selected,
+.eevenkoto-chip[aria-pressed='true'] {
   --eevenkoto-chip-bg: var(--eevenkoto-color-control-primary-background);
   --eevenkoto-chip-text: var(--eevenkoto-color-control-primary-text);
   --eevenkoto-chip-border-color: var(--eevenkoto-color-control-primary-border);
   --eevenkoto-chip-font-weight: var(--eevenkoto-font-weight-bold);
 }
 
-.eevenkoto-chip--selected:hover:not(:disabled):not([aria-disabled='true']) {
+.eevenkoto-chip--selected:hover:not(:disabled):not([aria-disabled='true']),
+.eevenkoto-chip[aria-pressed='true']:hover:not(:disabled):not([aria-disabled='true']) {
   --eevenkoto-chip-bg: var(--eevenkoto-color-control-primary-background-hover);
 }
 
@@ -121,7 +123,8 @@
     border-color: ButtonText;
   }
 
-  .eevenkoto-chip--selected {
+  .eevenkoto-chip--selected,
+  .eevenkoto-chip[aria-pressed='true'] {
     outline: 2px solid Highlight;
     outline-offset: -2px;
   }

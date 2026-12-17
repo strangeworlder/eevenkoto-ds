@@ -222,6 +222,9 @@ Public CSS import paths stay flat (`@eevenkoto/css/ability-score.css`) even when
 | **tier** | A membership level | `*TierLabel`; `TierCard` for comparison |
 | **checklist** | List variant with included / accent / excluded items | `List variant="checklist"`, `ListItemProps.status` |
 | **details** | NPC / statblock footer PropertyList (never `traits`) | `NpcCardProps.details` |
-| **svgHtml** | Trusted inline SVG for a map | `MapFrameProps.svgHtml` |
+| **svgHtml** | Trusted inline SVG for a map | `MapFrameProps.svgHtml`, `MapRailProps.svgHtml`, `MapExplorerProps.svgHtml` |
+| **MapPin** | Art Deco scooped enamel cartographic landmark marker | `MapPinProps` (`label`, `x`, `y`, `icon` / `symbol` / `iconHtml`, `tone`, `active`, `showLabel`) |
+| **MapRail** | Reading-companion map locator (`rail`, `floating` ticket plaque, or `auto`) | `MapRailProps` (`variant`, `activeLabel`, `activeName`, `visible`, `svgHtml`) |
+| **MapExplorer** | Interactive pan/zoom atlas lightbox (`dialog`) or embedded workbench (`inline`) | `MapExplorerProps` (`mode`, `regionsHtml`, `layersHtml`, `pinsHtml`, `legendHtml`, `detailHtml`, `scaleLabel`) |
 
 `*Html` props (`bodyHtml`, `descriptionHtml`, `captionHtml`, `nameHtml`, `valueHtml`) always accept pre-rendered inline/block HTML alongside plain strings and framework slots.

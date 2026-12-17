@@ -1,0 +1,315 @@
+---
+import {
+  buttonClassNames,
+  mapExplorerClassNames,
+  mapExplorerControlsClassNames,
+  mapExplorerDetailClassNames,
+  mapExplorerHeaderClassNames,
+  mapExplorerLegendClassNames,
+  mapExplorerScaleClassNames,
+  mapExplorerStageClassNames,
+  mapExplorerToolbarClassNames,
+  mapExplorerViewportClassNames,
+  mapExplorerZoomClassNames,
+  panelBodyClassNames,
+  panelClassNames,
+  panelHeaderClassNames,
+  panelTitleClassNames,
+  type MapAttributes,
+  type MapExplorerProps,
+} from '@eevenkoto/core';
+import Icon from '../../core/atoms/Icon.astro';
+
+export interface Props extends MapExplorerProps {
+  class?: string;
+  className?: string;
+  [key: string]: unknown;
+}
+
+const {
+  id,
+  title,
+  subtitle,
+  ariaLabel,
+  mode = 'dialog',
+  open = false,
+  closeLabel = 'Close map',
+  showZoomControls = true,
+  zoomInLabel = 'Zoom in',
+  zoomOutLabel = 'Zoom out',
+  zoomResetLabel = 'Reset map view',
+  scaleLabel,
+  scaleBarWidth,
+  legendLabel = 'Legend',
+  legendOpen = false,
+  detailOpen = false,
+  zoomTier = 'overview',
+  deepZoom = false,
+  regionsLabel,
+  layersLabel,
+  svgHtml,
+  pinsHtml,
+  regionsHtml,
+  layersHtml,
+  legendHtml,
+  detailHtml,
+  closeAttributes,
+  viewportAttributes,
+  stageAttributes,
+  zoomInAttributes,
+  zoomOutAttributes,
+  zoomResetAttributes,
+  scaleBarAttributes,
+  scaleLabelAttributes,
+  legendToggleAttributes,
+  legendPanelAttributes,
+  detailAttributes,
+  class: classProp,
+  className,
+  ...rest
+} = Astro.props;
+
+const cleanAttrs = (attrs?: MapAttributes): Record<string, string | boolean> => {
+  const out: Record<string, string | boolean> = {};
+  for (const [k, v] of Object.entries(attrs ?? {})) {
+    if (v !== undefined && v !== false) out[k] = v;
+  }
+  return out;
+};
+
+const slugify = (value: string): string =>
+  value
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '') || 'map';
+
+const baseId = id ?? `map-explorer-${slugify(title)}`;
+const titleId = `${baseId}-title`;
+const legendId = `${baseId}-legend`;
+
+const classes = [mapExplorerClassNames({ mode, open }), classProp, className]
+  .filter(Boolean)
+  .join(' ');
+const hasDefaultSlot = Astro.slots.has('default');
+const hasPinsSlot = Astro.slots.has('pins');
+const hasRegionsSlot = Astro.slots.has('regions');
+const hasLayersSlot = Astro.slots.has('layers');
+const hasLegendSlot = Astro.slots.has('legend');
+const hasDetailSlot = Astro.slots.has('detail');
+
+const hasPins = hasPinsSlot || Boolean(pinsHtml);
+const hasRegions = hasRegionsSlot || Boolean(regionsHtml);
+const hasLayers = hasLayersSlot || Boolean(layersHtml);
+const hasLegend = hasLegendSlot || Boolean(legendHtml || legendPanelAttributes);
+const hasDetail = hasDetailSlot || Boolean(detailHtml !== undefined || detailAttributes);
+const hasScale = Boolean(scaleLabel !== undefined || scaleBarAttributes || scaleLabelAttributes);
+
+const zoomBtnClass = buttonClassNames({
+  variant: 'secondary',
+  size: 'sm',
+  icon: 'plus',
+  iconPosition: 'only',
+});
+
+const Tag = mode === 'inline' ? 'section' : 'dialog';
+---
+<Tag
+  id={id}
+  class={classes}
+  open={mode === 'dialog' && open ? true : undefined}
+  data-open={mode === 'dialog' ? (open ? 'true' : 'false') : undefined}
+  aria-label={ariaLabel}
+  aria-labelledby={ariaLabel ? undefined : titleId}
+  {...rest}
+>
+  <header class={mapExplorerHeaderClassNames()}>
+    <div class="eevenkoto-map-explorer__title-group">
+      <span class="eevenkoto-map-explorer__emblem" aria-hidden="true">
+        <Icon name="pin" size="lg" />
+      </span>
+      <div class="eevenkoto-map-explorer__title-stack">
+        <h2 id={titleId} class="eevenkoto-map-explorer__title">{title}</h2>
+        {subtitle ? <p class="eevenkoto-map-explorer__subtitle">{subtitle}</p> : null}
+      </div>
+    </div>
+    {mode === 'dialog' ? (
+      <div class="eevenkoto-map-explorer__header-actions">
+        <button
+          type="button"
+          class={buttonClassNames({
+            variant: 'secondary',
+            size: 'sm',
+            icon: 'close',
+            iconPosition: 'only',
+          })}
+          aria-label={closeLabel}
+          {...cleanAttrs(closeAttributes)}
+        >
+          <Icon name="close" />
+        </button>
+      </div>
+    ) : null}
+  </header>
+
+  {hasRegions || hasLayers ? (
+    <div class={mapExplorerToolbarClassNames()}>
+      {hasRegions ? (
+        <div class="eevenkoto-map-explorer__group">
+          {regionsLabel ? (
+            <span class="eevenkoto-map-explorer__group-label">{regionsLabel}</span>
+          ) : null}
+          {hasRegionsSlot ? (
+            <div class="eevenkoto-map-explorer__group-items"><slot name="regions" /></div>
+          ) : (
+            <div class="eevenkoto-map-explorer__group-items" set:html={regionsHtml} />
+          )}
+        </div>
+      ) : null}
+      {hasLayers ? (
+        <div class="eevenkoto-map-explorer__group">
+          {layersLabel ? (
+            <span class="eevenkoto-map-explorer__group-label">{layersLabel}</span>
+          ) : null}
+          {hasLayersSlot ? (
+            <div class="eevenkoto-map-explorer__group-items"><slot name="layers" /></div>
+          ) : (
+            <div class="eevenkoto-map-explorer__group-items" set:html={layersHtml} />
+          )}
+        </div>
+      ) : null}
+    </div>
+  ) : null}
+
+  <div
+    class={mapExplorerViewportClassNames()}
+    data-zoom-tier={zoomTier}
+    data-deep-zoom={deepZoom ? 'true' : 'false'}
+    {...cleanAttrs(viewportAttributes)}
+  >
+    <div class={mapExplorerStageClassNames()} {...cleanAttrs(stageAttributes)}>
+      {hasDefaultSlot ? (
+        <div class="eevenkoto-map-explorer__map"><slot /></div>
+      ) : (
+        <div class="eevenkoto-map-explorer__map" set:html={svgHtml ?? ''} />
+      )}
+      {hasPins ? (
+        hasPinsSlot ? (
+          <div class="eevenkoto-map-explorer__pins"><slot name="pins" /></div>
+        ) : (
+          <div class="eevenkoto-map-explorer__pins" set:html={pinsHtml} />
+        )
+      ) : null}
+    </div>
+
+    {showZoomControls ? (
+      <div class={mapExplorerControlsClassNames()}>
+        <div
+          class={mapExplorerZoomClassNames()}
+          role="group"
+          aria-label={`${zoomInLabel} / ${zoomOutLabel}`}
+        >
+          <button
+            type="button"
+            class={zoomBtnClass}
+            aria-label={zoomInLabel}
+            {...cleanAttrs(zoomInAttributes)}
+          >
+            <Icon name="plus" />
+          </button>
+          <button
+            type="button"
+            class={zoomBtnClass}
+            aria-label={zoomOutLabel}
+            {...cleanAttrs(zoomOutAttributes)}
+          >
+            <Icon name="minus" />
+          </button>
+          <button
+            type="button"
+            class={zoomBtnClass}
+            aria-label={zoomResetLabel}
+            {...cleanAttrs(zoomResetAttributes)}
+          >
+            <Icon name="refresh" />
+          </button>
+        </div>
+      </div>
+    ) : null}
+
+    {hasLegend ? (
+      <button
+        type="button"
+        class={`${buttonClassNames({ variant: 'secondary', size: 'sm', icon: 'info' })} eevenkoto-map-explorer__legend-toggle`}
+        aria-expanded={legendOpen ? 'true' : 'false'}
+        aria-controls={legendId}
+        {...cleanAttrs(legendToggleAttributes)}
+      >
+        <Icon name="info" />
+        {legendLabel}
+      </button>
+    ) : null}
+
+    {hasLegend ? (
+      <section
+        id={legendId}
+        role="region"
+        aria-label={legendLabel}
+        class={`${panelClassNames({ surface: 'raised', density: 'compact' })} ${mapExplorerLegendClassNames()}`}
+        hidden={!legendOpen || undefined}
+        {...cleanAttrs(legendPanelAttributes)}
+      >
+        <div class={panelHeaderClassNames()}>
+          <h3 class={panelTitleClassNames()}>{legendLabel}</h3>
+        </div>
+        {hasLegendSlot ? (
+          <div class={panelBodyClassNames()}><slot name="legend" /></div>
+        ) : (
+          <div class={panelBodyClassNames()} set:html={legendHtml ?? ''} />
+        )}
+      </section>
+    ) : null}
+
+    {hasScale ? (
+      <div class={mapExplorerScaleClassNames()}>
+        <div class="eevenkoto-map-explorer__scale-ticks">
+          <span>0</span>
+          <span
+            class="eevenkoto-map-explorer__scale-label"
+            {...cleanAttrs(scaleLabelAttributes)}
+          >
+            {scaleLabel ?? ''}
+          </span>
+        </div>
+        <div
+          class="eevenkoto-map-explorer__scale-bar"
+          style={scaleBarWidth ? `--eevenkoto-map-scale-bar-width:${scaleBarWidth}` : undefined}
+          aria-hidden="true"
+          {...cleanAttrs(scaleBarAttributes)}
+        />
+      </div>
+    ) : null}
+
+    {hasDetail ? (
+      hasDetailSlot ? (
+        <div
+          class={mapExplorerDetailClassNames()}
+          data-open={detailOpen ? 'true' : 'false'}
+          hidden={!detailOpen || undefined}
+          {...cleanAttrs(detailAttributes)}
+        >
+          <slot name="detail" />
+        </div>
+      ) : (
+        <div
+          class={mapExplorerDetailClassNames()}
+          data-open={detailOpen ? 'true' : 'false'}
+          hidden={!detailOpen || undefined}
+          set:html={detailHtml ?? ''}
+          {...cleanAttrs(detailAttributes)}
+        />
+      )
+    ) : null}
+  </div>
+</Tag>

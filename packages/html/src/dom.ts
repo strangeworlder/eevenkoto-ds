@@ -189,3 +189,135 @@ export function updateChoiceDescription(
   }
   descEl.textContent = text;
 }
+
+export interface SyncMapStageState {
+  /** Stage width in px (optional; omits property update when undefined). */
+  width?: number | string;
+  /** Stage height in px (optional; omits property update when undefined). */
+  height?: number | string;
+  /** Horizontal stage translation (number → px, or CSS length). */
+  x: number | string;
+  /** Vertical stage translation (number → px, or CSS length). */
+  y: number | string;
+  /** Current zoom scale factor (> 0). Automatically sets `--eevenkoto-map-stage-inv-scale`. */
+  scale: number;
+}
+
+const toPx = (value: number | string): string => (typeof value === 'number' ? `${value}px` : value);
+
+/**
+ * Synchronize canonical `--eevenkoto-map-stage-*` transform and inverse-scale custom properties
+ * on a `.eevenkoto-map-explorer__stage` element.
+ */
+export function syncMapStage(el: HTMLElement | null | undefined, state: SyncMapStageState): void {
+  if (!el) return;
+
+  if (state.width !== undefined) {
+    el.style.setProperty('--eevenkoto-map-stage-width', toPx(state.width));
+  }
+  if (state.height !== undefined) {
+    el.style.setProperty('--eevenkoto-map-stage-height', toPx(state.height));
+  }
+  el.style.setProperty('--eevenkoto-map-stage-x', toPx(state.x));
+  el.style.setProperty('--eevenkoto-map-stage-y', toPx(state.y));
+
+  const safeScale = Number.isFinite(state.scale) && state.scale > 0 ? state.scale : 1;
+  el.style.setProperty('--eevenkoto-map-stage-scale', String(safeScale));
+  el.style.setProperty('--eevenkoto-map-stage-inv-scale', String(1 / safeScale));
+}
+
+export interface SyncMapScaleBarState {
+  /** Width of the graphical lithograph bar in px (or CSS length). */
+  widthPx: number | string;
+  /** Formatted distance label (e.g. `'250 m'`, `'1 km'`). */
+  label: string;
+}
+
+/**
+ * Synchronize width and formatted distance label on a `.eevenkoto-map-explorer__scale` container.
+ */
+export function syncMapScaleBar(
+  scaleEl: HTMLElement | null | undefined,
+  state: SyncMapScaleBarState,
+): void {
+  if (!scaleEl) return;
+
+  const barEl = scaleEl.classList.contains('eevenkoto-map-explorer__scale-bar')
+    ? scaleEl
+    : scaleEl.querySelector<HTMLElement>('.eevenkoto-map-explorer__scale-bar');
+  if (barEl) {
+    barEl.style.setProperty('--eevenkoto-map-scale-bar-width', toPx(state.widthPx));
+  }
+
+  const labelEl = scaleEl.querySelector<HTMLElement>('.eevenkoto-map-explorer__scale-label');
+  if (labelEl) {
+    labelEl.textContent = state.label;
+  }
+}
+
+export interface SyncMapPinState {
+  active: boolean;
+  /** Optional collision-free label plaque direction (`data-label-dir`). */
+  labelDirection?: 'top' | 'right' | 'bottom' | 'left';
+  /** Optional semantic zoom tiering priority (`data-priority`). */
+  priority?: 'primary' | 'secondary';
+}
+
+/**
+ * Synchronize selected/active ARIA, data, label direction, priority, and modifier class state on a `.eevenkoto-map-pin`.
+ */
+export function syncMapPin(el: HTMLElement | null | undefined, state: SyncMapPinState): void {
+  if (!el) return;
+
+  const isActive = Boolean(state.active);
+  el.classList.toggle('eevenkoto-map-pin--active', isActive);
+  if (el.tagName === 'BUTTON' || el.hasAttribute('aria-pressed')) {
+    el.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+  }
+  el.setAttribute('data-active', isActive ? 'true' : 'false');
+  if (state.labelDirection !== undefined) {
+    el.setAttribute('data-label-dir', state.labelDirection);
+  }
+  if (state.priority !== undefined) {
+    el.setAttribute('data-priority', state.priority);
+  }
+}
+
+export interface SyncMapFloatingTriggerState {
+  visible: boolean;
+  activeLabel?: string;
+  activeName?: string;
+}
+
+/**
+ * Synchronize visibility and active-region text on a `.eevenkoto-map-rail` floating plate or trigger.
+ */
+export function syncMapFloatingTrigger(
+  el: HTMLElement | null | undefined,
+  state: SyncMapFloatingTriggerState,
+): void {
+  if (!el) return;
+
+  const root = el.closest<HTMLElement>('.eevenkoto-map-rail') ?? el;
+  const isVisible = Boolean(state.visible);
+  root.classList.toggle('eevenkoto-map-rail--visible', isVisible);
+  root.setAttribute('data-visible', isVisible ? 'true' : 'false');
+
+  const trigger = el.classList.contains('eevenkoto-map-rail__trigger')
+    ? el
+    : root.querySelector<HTMLElement>('.eevenkoto-map-rail__trigger');
+  if (trigger) {
+    trigger.setAttribute('data-visible', isVisible ? 'true' : 'false');
+  }
+
+  if (state.activeLabel !== undefined) {
+    root.querySelectorAll<HTMLElement>('.eevenkoto-map-rail__active-label').forEach((node) => {
+      node.textContent = state.activeLabel ?? '';
+    });
+  }
+  if (state.activeName !== undefined) {
+    root.querySelectorAll<HTMLElement>('.eevenkoto-map-rail__active-name').forEach((node) => {
+      node.textContent = state.activeName ?? '';
+    });
+  }
+}

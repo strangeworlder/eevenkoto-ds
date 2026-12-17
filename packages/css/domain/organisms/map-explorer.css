@@ -1,0 +1,589 @@
+@import url('../../core/atoms/button.css');
+@import url('../../core/atoms/icon.css');
+@import url('../../core/molecules/panel.css');
+
+/* ==========================================================================
+   EEVENKOTO DESIGN SYSTEM: MAP EXPLORER (TIER 3)
+   1920s Cartographer's Light-Table / Brass-Trimmed Atlas Folio organism.
+   - `mode="dialog"` (default): native `<dialog>` top-layer lightbox with
+     depth-scrim backdrop; host app owns `showModal()` / `close()` and gestures.
+   - `mode="inline"`: embedded atlas workbench for standalone pages & Storybook.
+   Features parchment-grained cartouche header, categorized Regions | Layers
+   instrument ribbon, optical neatline viewport with corner registration ticks,
+   unified vertical surveyor zoom bar, 4-segment alternating lithograph scale
+   bar, collapsible Panel legend, and responsive Calling Card detail dock.
+   ========================================================================== */
+
+.eevenkoto-map-explorer {
+  --_eevenkoto-map-explorer-noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.11'/%3E%3C/svg%3E");
+  --_eevenkoto-map-explorer-bg: var(
+    --eevenkoto-map-explorer-bg,
+    var(--eevenkoto-color-surface-raised)
+  );
+  --_eevenkoto-map-explorer-header-bg: var(
+    --eevenkoto-map-explorer-header-bg,
+    var(--eevenkoto-color-surface-subtle)
+  );
+  --_eevenkoto-map-explorer-toolbar-bg: var(
+    --eevenkoto-map-explorer-toolbar-bg,
+    var(--eevenkoto-color-surface-subtle)
+  );
+  --_eevenkoto-map-explorer-canvas-bg: var(
+    --eevenkoto-map-explorer-canvas-bg,
+    var(--eevenkoto-map-canvas-bg, var(--eevenkoto-color-surface-sunken))
+  );
+  --_eevenkoto-map-explorer-text: var(
+    --eevenkoto-map-explorer-text,
+    var(--eevenkoto-color-content-primary)
+  );
+  --_eevenkoto-map-explorer-muted: var(
+    --eevenkoto-map-explorer-muted,
+    var(--eevenkoto-color-content-secondary)
+  );
+  --_eevenkoto-map-explorer-border-color: var(
+    --eevenkoto-map-explorer-border-color,
+    var(--eevenkoto-color-boundary-strong)
+  );
+  --_eevenkoto-map-explorer-inner-border-color: var(
+    --eevenkoto-map-explorer-inner-border-color,
+    var(--eevenkoto-color-boundary-subtle)
+  );
+  --_eevenkoto-map-explorer-accent-color: var(
+    --eevenkoto-map-explorer-accent-color,
+    var(--eevenkoto-color-content-accent)
+  );
+  --_eevenkoto-map-explorer-accent-strong: var(
+    --eevenkoto-map-explorer-accent-strong,
+    var(--eevenkoto-color-content-accent-strong)
+  );
+  --_eevenkoto-map-explorer-scrim: var(
+    --eevenkoto-map-explorer-scrim,
+    var(--eevenkoto-color-depth-scrim)
+  );
+  --_eevenkoto-map-explorer-shadow: var(
+    --eevenkoto-map-explorer-shadow,
+    0.3rem 0.3rem 0 var(--eevenkoto-color-depth-shadow-umbra),
+    0 1.2rem 2.8rem var(--eevenkoto-color-depth-shadow-penumbra)
+  );
+  --_eevenkoto-map-explorer-hud-shadow: var(
+    --eevenkoto-map-explorer-hud-shadow,
+    0.2rem 0.2rem 0 var(--eevenkoto-color-depth-shadow-umbra),
+    0 0.3rem 0.7rem var(--eevenkoto-color-depth-shadow-penumbra)
+  );
+  --_eevenkoto-map-explorer-height: var(--eevenkoto-map-explorer-height, 56rem);
+  --_eevenkoto-map-explorer-highlight-stroke: var(
+    --eevenkoto-map-explorer-highlight-stroke,
+    var(--eevenkoto-map-highlight-stroke, var(--eevenkoto-color-boundary-focus-outer))
+  );
+  --_eevenkoto-map-explorer-highlight-fill: var(
+    --eevenkoto-map-explorer-highlight-fill,
+    var(
+      --eevenkoto-map-highlight-fill,
+      color-mix(in oklch, var(--eevenkoto-color-boundary-focus-outer) 18%, transparent)
+    )
+  );
+
+  position: relative;
+  display: none;
+  flex-direction: column;
+  box-sizing: border-box;
+  margin: auto;
+  padding: var(--eevenkoto-space-1);
+  inline-size: min(94vw, 128rem);
+  block-size: min(90dvh, 84rem);
+  max-inline-size: none;
+  max-block-size: none;
+  background: var(--_eevenkoto-map-explorer-bg);
+  color: var(--_eevenkoto-map-explorer-text);
+  border: var(--eevenkoto-line-width-md) solid var(--_eevenkoto-map-explorer-border-color);
+  border-radius: 0;
+  box-shadow: var(--_eevenkoto-map-explorer-shadow);
+  overflow: hidden;
+  font-family: var(--eevenkoto-font-sans);
+  font-size: var(--eevenkoto-font-size-body-md);
+  line-height: var(--eevenkoto-line-height-body);
+}
+
+.eevenkoto-map-explorer::backdrop {
+  background: var(--_eevenkoto-map-explorer-scrim);
+  backdrop-filter: blur(3px);
+}
+
+/* Inner architectural passe-partout frame. */
+.eevenkoto-map-explorer::before {
+  content: '';
+  position: absolute;
+  inset: var(--eevenkoto-space-1);
+  border: var(--eevenkoto-line-width-sm) solid var(--_eevenkoto-map-explorer-inner-border-color);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.eevenkoto-map-explorer[open],
+.eevenkoto-map-explorer--open,
+.eevenkoto-map-explorer[data-open='true'] {
+  display: flex;
+}
+
+.eevenkoto-map-explorer--inline {
+  display: flex;
+  margin: var(--eevenkoto-space-4) 0;
+  inline-size: 100%;
+  block-size: var(--_eevenkoto-map-explorer-height);
+  min-block-size: 32rem;
+}
+
+/* --- CARTOUCHE HEADER --- */
+
+.eevenkoto-map-explorer__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eevenkoto-space-3);
+  flex: 0 0 auto;
+  padding: var(--eevenkoto-space-2) var(--eevenkoto-space-4);
+  background: var(--_eevenkoto-map-explorer-noise), var(--_eevenkoto-map-explorer-header-bg);
+  border-block-end: var(--eevenkoto-line-width-md) solid var(--_eevenkoto-map-explorer-accent-color);
+}
+
+.eevenkoto-map-explorer__title-group {
+  display: flex;
+  align-items: center;
+  gap: var(--eevenkoto-space-3);
+  min-inline-size: 0;
+}
+
+.eevenkoto-map-explorer__emblem {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding-inline-end: var(--eevenkoto-space-3);
+  border-inline-end: var(--eevenkoto-line-width-sm) solid
+    var(--_eevenkoto-map-explorer-inner-border-color);
+  color: var(--_eevenkoto-map-explorer-accent-color);
+  flex-shrink: 0;
+}
+
+.eevenkoto-map-explorer__title-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-inline-size: 0;
+}
+
+.eevenkoto-map-explorer__title {
+  margin: 0;
+  font-family: var(--eevenkoto-font-serif);
+  font-size: var(--eevenkoto-font-size-heading-3);
+  font-weight: var(--eevenkoto-font-weight-bold);
+  letter-spacing: 0.015em;
+  line-height: var(--eevenkoto-line-height-snug);
+  color: var(--_eevenkoto-map-explorer-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.eevenkoto-map-explorer__subtitle {
+  margin: 0;
+  font-size: var(--eevenkoto-font-size-caption);
+  line-height: var(--eevenkoto-line-height-snug);
+  color: var(--_eevenkoto-map-explorer-muted);
+}
+
+.eevenkoto-map-explorer__header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--eevenkoto-space-2);
+  flex-shrink: 0;
+}
+
+/* --- CATEGORIZED INSTRUMENT RIBBON (REGIONS | LAYERS) --- */
+
+.eevenkoto-map-explorer__toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eevenkoto-space-2) var(--eevenkoto-space-4);
+  flex: 0 0 auto;
+  padding: var(--eevenkoto-space-2) var(--eevenkoto-space-4);
+  background: var(--_eevenkoto-map-explorer-toolbar-bg);
+  border-block-end: var(--eevenkoto-line-width-sm) solid
+    var(--_eevenkoto-map-explorer-inner-border-color);
+}
+
+.eevenkoto-map-explorer__group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eevenkoto-space-2);
+  min-inline-size: 0;
+}
+
+.eevenkoto-map-explorer__group + .eevenkoto-map-explorer__group {
+  padding-inline-start: var(--eevenkoto-space-4);
+  border-inline-start: var(--eevenkoto-line-width-sm) solid
+    var(--_eevenkoto-map-explorer-inner-border-color);
+}
+
+.eevenkoto-map-explorer__group-label {
+  font-size: var(--eevenkoto-font-size-control-sm);
+  font-weight: var(--eevenkoto-font-weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--_eevenkoto-map-explorer-muted);
+  white-space: nowrap;
+}
+
+.eevenkoto-map-explorer__group-items {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eevenkoto-space-1);
+  min-inline-size: 0;
+}
+
+/* --- OPTICAL PAN / ZOOM VIEWPORT & STAGE --- */
+
+.eevenkoto-map-explorer__viewport {
+  position: relative;
+  isolation: isolate;
+  container-type: size;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: hidden;
+  touch-action: none;
+  cursor: grab;
+  background: var(--_eevenkoto-map-explorer-canvas-bg);
+}
+
+.eevenkoto-map-explorer__viewport[data-dragging='true'],
+.eevenkoto-map-explorer__viewport--dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+/* Brass corner registration marks framing the optical map window. */
+.eevenkoto-map-explorer__viewport::after {
+  content: '';
+  position: absolute;
+  inset: var(--eevenkoto-space-2);
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(
+        var(--_eevenkoto-map-explorer-accent-color),
+        var(--_eevenkoto-map-explorer-accent-color)
+      )
+      0 0 / 1.4rem 0.15rem no-repeat,
+    linear-gradient(
+        var(--_eevenkoto-map-explorer-accent-color),
+        var(--_eevenkoto-map-explorer-accent-color)
+      )
+      0 0 / 0.15rem 1.4rem no-repeat,
+    linear-gradient(
+        var(--_eevenkoto-map-explorer-accent-color),
+        var(--_eevenkoto-map-explorer-accent-color)
+      )
+      100% 0 / 1.4rem 0.15rem no-repeat,
+    linear-gradient(
+        var(--_eevenkoto-map-explorer-accent-color),
+        var(--_eevenkoto-map-explorer-accent-color)
+      )
+      100% 0 / 0.15rem 1.4rem no-repeat,
+    linear-gradient(
+        var(--_eevenkoto-map-explorer-accent-color),
+        var(--_eevenkoto-map-explorer-accent-color)
+      )
+      0 100% / 1.4rem 0.15rem no-repeat,
+    linear-gradient(
+        var(--_eevenkoto-map-explorer-accent-color),
+        var(--_eevenkoto-map-explorer-accent-color)
+      )
+      0 100% / 0.15rem 1.4rem no-repeat,
+    linear-gradient(
+        var(--_eevenkoto-map-explorer-accent-color),
+        var(--_eevenkoto-map-explorer-accent-color)
+      )
+      100% 100% / 1.4rem 0.15rem no-repeat,
+    linear-gradient(
+        var(--_eevenkoto-map-explorer-accent-color),
+        var(--_eevenkoto-map-explorer-accent-color)
+      )
+      100% 100% / 0.15rem 1.4rem no-repeat;
+}
+
+.eevenkoto-map-explorer__stage {
+  position: relative;
+  inline-size: var(
+    --eevenkoto-map-stage-width,
+    min(100cqi, calc(100cqb * var(--eevenkoto-map-stage-aspect, 100)))
+  );
+  block-size: var(
+    --eevenkoto-map-stage-height,
+    min(100cqb, calc(100cqi / var(--eevenkoto-map-stage-aspect, 0.01)))
+  );
+  transform: translate3d(
+    var(--eevenkoto-map-stage-x, calc((100cqi - 100%) / 2)),
+    var(--eevenkoto-map-stage-y, calc((100cqb - 100%) / 2)),
+    0
+  );
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.eevenkoto-map-explorer__map {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.eevenkoto-map-explorer__map > svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.eevenkoto-map-explorer__map
+  :is([data-map-region], [data-map-subdistrict])[data-active='true'],
+.eevenkoto-map-explorer__map
+  :is([data-map-region], [data-map-subdistrict])[aria-current='location'] {
+  stroke: var(--_eevenkoto-map-explorer-highlight-stroke);
+  fill: var(--_eevenkoto-map-explorer-highlight-fill);
+}
+
+.eevenkoto-map-explorer__pins {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.eevenkoto-map-explorer__pins > * {
+  pointer-events: auto;
+}
+
+/* --- FLOATING SURVEYOR INSTRUMENT CLUSTER (ZOOM + LEGEND TOGGLE) --- */
+
+.eevenkoto-map-explorer__controls {
+  position: absolute;
+  inset-block-start: var(--eevenkoto-space-4);
+  inset-inline-end: var(--eevenkoto-space-4);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--eevenkoto-space-2);
+}
+
+.eevenkoto-map-explorer__zoom {
+  display: flex;
+  flex-direction: column;
+  background: var(--_eevenkoto-map-explorer-bg);
+  border: var(--eevenkoto-line-width-sm) solid var(--_eevenkoto-map-explorer-border-color);
+  border-radius: 0;
+  box-shadow: var(--_eevenkoto-map-explorer-hud-shadow);
+  overflow: hidden;
+}
+
+.eevenkoto-map-explorer__zoom > .eevenkoto-button {
+  --eevenkoto-button-radius: 0;
+  --eevenkoto-button-border-width: 0;
+  --eevenkoto-button-box-shadow: none;
+  min-inline-size: 3.6rem;
+  min-block-size: 3.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eevenkoto-map-explorer__zoom > .eevenkoto-button + .eevenkoto-button {
+  border-block-start: var(--eevenkoto-line-width-sm) solid
+    var(--_eevenkoto-map-explorer-inner-border-color);
+}
+
+.eevenkoto-map-explorer__legend-toggle {
+  position: absolute;
+  inset-block-start: var(--eevenkoto-space-4);
+  inset-inline-start: var(--eevenkoto-space-4);
+  z-index: 3;
+  box-shadow: var(--_eevenkoto-map-explorer-hud-shadow);
+}
+
+/* --- 1920s 4-SEGMENT ALTERNATING LITHOGRAPH SCALE BAR --- */
+
+.eevenkoto-map-explorer__scale {
+  position: absolute;
+  inset-block-end: var(--eevenkoto-space-4);
+  inset-inline-start: var(--eevenkoto-space-4);
+  z-index: 2;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: var(--eevenkoto-space-2) var(--eevenkoto-space-3);
+  background: var(--_eevenkoto-map-explorer-bg);
+  color: var(--_eevenkoto-map-explorer-text);
+  border-block: var(--eevenkoto-line-width-md) solid var(--_eevenkoto-map-explorer-border-color);
+  border-inline: var(--eevenkoto-line-width-sm) solid
+    var(--_eevenkoto-map-explorer-inner-border-color);
+  border-radius: 0;
+  box-shadow: var(--_eevenkoto-map-explorer-hud-shadow);
+  pointer-events: none;
+}
+
+.eevenkoto-map-explorer__scale-ticks {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--eevenkoto-space-2);
+  font-family: var(--eevenkoto-font-serif);
+  font-size: var(--eevenkoto-font-size-control-sm);
+  font-weight: var(--eevenkoto-font-weight-bold);
+  line-height: var(--eevenkoto-line-height-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.eevenkoto-map-explorer__scale-bar {
+  position: relative;
+  inline-size: var(--eevenkoto-map-scale-bar-width, 8rem);
+  min-inline-size: 4rem;
+  block-size: 0.6rem;
+  border: var(--eevenkoto-line-width-sm) solid currentColor;
+  background-image: repeating-linear-gradient(
+    90deg,
+    currentColor 0 25%,
+    transparent 25% 50%
+  );
+  box-sizing: border-box;
+}
+
+/* --- COLLAPSIBLE LEGEND PANEL --- */
+
+.eevenkoto-map-explorer__legend {
+  position: absolute;
+  inset-block-start: calc(var(--eevenkoto-space-4) + 3.8rem);
+  inset-inline-start: var(--eevenkoto-space-4);
+  z-index: 2;
+  inline-size: min(26rem, calc(100% - 9rem));
+  max-block-size: calc(100% - 14rem);
+  overflow-y: auto;
+  box-shadow: var(--_eevenkoto-map-explorer-hud-shadow);
+  --eevenkoto-panel-border-color: var(--eevenkoto-color-boundary-strong);
+}
+
+.eevenkoto-map-explorer__legend[hidden] {
+  display: none;
+}
+
+/* --- SELECTED LANDMARK CALLING CARD DOCK --- */
+
+.eevenkoto-map-explorer__detail {
+  position: absolute;
+  inset-block-end: var(--eevenkoto-space-4);
+  inset-inline-end: var(--eevenkoto-space-4);
+  z-index: 3;
+  inline-size: min(34rem, calc(100% - var(--eevenkoto-space-8)));
+  max-block-size: calc(100% - var(--eevenkoto-space-8));
+  overflow-y: auto;
+}
+
+.eevenkoto-map-explorer__detail[hidden] {
+  display: none;
+}
+
+.eevenkoto-map-explorer__detail > :is(.eevenkoto-card, .eevenkoto-tooltip-card) {
+  max-inline-size: none;
+  box-shadow: var(--_eevenkoto-map-explorer-shadow);
+}
+
+/* --- RESPONSIVE MOBILE SHEET (< 48rem) --- */
+
+@media (max-width: 48rem) {
+  .eevenkoto-map-explorer:not(.eevenkoto-map-explorer--inline) {
+    inline-size: 100vw;
+    block-size: 100dvh;
+    padding: 0;
+    border-width: 0;
+  }
+
+  .eevenkoto-map-explorer:not(.eevenkoto-map-explorer--inline)::before {
+    display: none;
+  }
+
+  .eevenkoto-map-explorer__header {
+    padding: var(--eevenkoto-space-2) var(--eevenkoto-space-3);
+  }
+
+  .eevenkoto-map-explorer__toolbar {
+    padding: var(--eevenkoto-space-2) var(--eevenkoto-space-3);
+    gap: var(--eevenkoto-space-2);
+  }
+
+  .eevenkoto-map-explorer__group + .eevenkoto-map-explorer__group {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+
+  .eevenkoto-map-explorer__detail {
+    inset-inline: 0;
+    inset-block-end: 0;
+    inline-size: 100%;
+    max-block-size: 50%;
+    border-block-start: var(--eevenkoto-line-width-md) solid
+      var(--_eevenkoto-map-explorer-accent-strong);
+    background: var(--_eevenkoto-map-explorer-bg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eevenkoto-map-explorer__stage {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .eevenkoto-map-explorer,
+  .eevenkoto-map-explorer::before,
+  .eevenkoto-map-explorer__header,
+  .eevenkoto-map-explorer__toolbar,
+  .eevenkoto-map-explorer__group + .eevenkoto-map-explorer__group,
+  .eevenkoto-map-explorer__zoom,
+  .eevenkoto-map-explorer__scale,
+  .eevenkoto-map-explorer__detail {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+
+  .eevenkoto-map-explorer__header {
+    background: Canvas;
+  }
+
+  .eevenkoto-map-explorer__viewport::after {
+    display: none;
+  }
+
+  .eevenkoto-map-explorer__map
+    :is([data-map-region], [data-map-subdistrict])[data-active='true'],
+  .eevenkoto-map-explorer__map
+    :is([data-map-region], [data-map-subdistrict])[aria-current='location'] {
+    stroke: Highlight;
+  }
+}
+
+@media print {
+  .eevenkoto-map-explorer:not(.eevenkoto-map-explorer--inline) {
+    display: none !important;
+  }
+
+  .eevenkoto-map-explorer--inline {
+    break-inside: avoid;
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .eevenkoto-map-explorer__controls,
+  .eevenkoto-map-explorer__legend-toggle,
+  .eevenkoto-map-explorer__header-actions,
+  .eevenkoto-map-explorer__toolbar {
+    display: none;
+  }
+}

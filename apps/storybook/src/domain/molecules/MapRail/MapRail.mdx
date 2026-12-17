@@ -1,0 +1,129 @@
+import { Meta, Canvas, Controls, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as MapRailStories from './MapRail.stories';
+
+<Meta of={MapRailStories} />
+
+# MapRail
+
+Reading-companion cartographic locator (`<nav>`): renders a 1920s pocket-guidebook locator card in wide side rails (`variant="rail"`), a scooped two-compartment Art Deco ticket-stub trigger plate fixed at the bottom-end of narrow viewports (`variant="floating"`), or responsive switching (`variant="auto"`).
+
+<Canvas of={MapRailStories.Default} />
+
+```html
+<nav class="eevenkoto-map-rail" aria-label="Kallion seurantakartta">
+  <div class="eevenkoto-map-rail__card">
+    <div class="eevenkoto-map-rail__header">
+      <p class="eevenkoto-map-rail__title">Kallio 1924</p>
+    </div>
+    <div class="eevenkoto-map-rail__status">
+      <span class="eevenkoto-map-rail__pip" aria-hidden="true"></span>
+      <div class="eevenkoto-map-rail__status-copy">
+        <span class="eevenkoto-map-rail__active-label">Osa-alue II</span>
+        <span class="eevenkoto-map-rail__active-name">Torkkelinmäki</span>
+      </div>
+    </div>
+    <div class="eevenkoto-map-rail__viewport">...</div>
+  </div>
+</nav>
+```
+
+<Controls of={MapRailStories.Default} />
+
+## Why to use
+
+Long regional and district chapters benefit from a persistent mini-map that highlights whichever subdistrict the reader is currently reading and lets them jump to other sections or launch [MapExplorer](?path=/docs/domain-organisms-mapexplorer--docs). On narrow screens where the side rail is hidden, a compact scooped two-compartment ticket plaque replaces generic rounded pills while preserving Eevenkoto's 1920s form language.
+
+## When to use
+
+- Mount `variant="rail"` inside a wide right-rail column (sibling to [TableOfContents](?path=/docs/core-molecules-tableofcontents--docs)).
+- Mount `variant="floating"` inside the main chapter column when your layout hides its sidebar on mobile (`display: none`), and toggle visibility via `syncMapFloatingTrigger` from `@eevenkoto/html/dom` or `data-visible="true|false"`.
+- Mount `variant="auto"` when a single container remains visible across breakpoints (`64rem` switch).
+- **Accessibility note:** Do **not** attach `aria-live` to scroll-spy active-region readouts; mark active jump links with `aria-current="location"` instead so screen readers are not interrupted while reading prose.
+
+<Canvas of={MapRailStories.FloatingTicketPlate} />
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | — | Optional host `<nav id>`. |
+| `label` | `string` | `'Map navigation'` | Accessible `<nav aria-label>`. |
+| `title` | `string` | — | Cartouche heading in rail mode. |
+| `activeLabel` / `activeName` | `string` | — | Short code/eyebrow and full active region name updated on scroll. |
+| `variant` | `'rail' \| 'floating' \| 'auto'` | `'rail'` | Presentation mode (`auto` switches at `64rem`). |
+| `visible` | `boolean` | `false` | Shows the floating ticket plaque (`data-visible="true"` + `--visible`). |
+| `openLabel` | `string` | `'Open map'` | Fallback floating trigger label when `activeName` is empty. |
+| `svgHtml` | `string` | — | Trusted inline SVG for the rail map (default slot takes precedence). |
+| `actionsHtml` / `footerHtml` | `string` | — | Pre-rendered rail actions and footer copy (`actions` / `footer` slots in React/Vue/Astro). |
+| `triggerAttributes` / `activeLabelAttributes` / `activeNameAttributes` | `MapAttributes` | — | Extra `data-*` / `aria-*` hooks forwarded onto the floating button and active text spans. |
+
+<ArgTypes of={MapRailStories} />
+
+### Public CSS override tokens
+
+| Token | Purpose |
+| --- | --- |
+| `--eevenkoto-map-rail-bg` | Rail card and floating plate fill (`surface-raised`) |
+| `--eevenkoto-map-rail-header-bg` | Cartouche header fill (`surface-subtle`) |
+| `--eevenkoto-map-rail-canvas-bg` | Compact map well fill (`--eevenkoto-map-canvas-bg` or `surface-sunken`) |
+| `--eevenkoto-map-rail-text` / `--eevenkoto-map-rail-muted` | Primary (`content-primary`) and metadata (`content-secondary`) inks |
+| `--eevenkoto-map-rail-border-color` / `--eevenkoto-map-rail-inner-border-color` | Outer trim (`boundary-strong`) and inner passe-partout / dividers (`boundary-subtle`) |
+| `--eevenkoto-map-rail-accent-color` | Header accent rule, corner ticks, and floating cue (`content-accent`) |
+| `--eevenkoto-map-rail-pip-color` | Active-region diamond pip (`feedback-info-icon`) |
+| `--eevenkoto-map-rail-stub-bg` / `--eevenkoto-map-rail-stub-text` | Floating ticket-stub emblem fill (`control-primary-background`) and icon (`control-primary-text`) |
+| `--eevenkoto-map-rail-frame-gap` | Rail paper margin (`space-1`) |
+| `--eevenkoto-map-rail-shadow` / `--eevenkoto-map-rail-floating-shadow` | Cardstock shadows for rail card and floating plate |
+| `--eevenkoto-map-rail-highlight-stroke` / `--eevenkoto-map-rail-highlight-fill` | Active / hovered SVG region stroke (`boundary-focus-outer`) and wash |
+
+## Framework packages
+
+`map-rail.css` imports `icon.css` automatically. Import `button.css` when placing a `Button` in `actions`.
+
+```ts
+import '@eevenkoto/css/styles.css';
+import '@eevenkoto/css/map-rail.css';
+import { renderMapRail } from '@eevenkoto/html';
+
+renderMapRail({
+  title: 'Kallio 1924',
+  activeLabel: 'Osa-alue II',
+  activeName: 'Torkkelinmäki',
+  svgHtml: '<svg viewBox="0 0 200 140"></svg>',
+});
+```
+
+```tsx
+import '@eevenkoto/css/styles.css';
+import '@eevenkoto/css/map-rail.css';
+import { MapRail } from '@eevenkoto/react';
+
+<MapRail title="Kallio 1924" activeLabel="Osa-alue II" activeName="Torkkelinmäki">
+  <svg viewBox="0 0 200 140" />
+</MapRail>
+```
+
+```vue
+<script setup>
+import '@eevenkoto/css/styles.css';
+import '@eevenkoto/css/map-rail.css';
+import { MapRail } from '@eevenkoto/vue';
+</script>
+
+<template>
+  <MapRail title="Kallio 1924" active-label="Osa-alue II" active-name="Torkkelinmäki">
+    <svg viewBox="0 0 200 140" />
+  </MapRail>
+</template>
+```
+
+```astro
+---
+import '@eevenkoto/css/styles.css';
+import '@eevenkoto/css/map-rail.css';
+import { MapRail } from '@eevenkoto/astro';
+---
+
+<MapRail title="Kallio 1924" activeLabel="Osa-alue II" activeName="Torkkelinmäki">
+  <svg viewBox="0 0 200 140" />
+</MapRail>
+```

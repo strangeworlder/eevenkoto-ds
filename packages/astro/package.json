@@ -1,10 +1,12 @@
 {
   "name": "@eevenkoto/astro",
-  "version": "0.15.0",
+  "version": "0.17.0",
   "description": "Eevenkoto Astro component wrappers",
   "type": "module",
   "files": [
-    "src"
+    "src",
+    "llms.txt",
+    "docs"
   ],
   "main": "./src/index.js",
   "types": "./src/index.d.ts",
@@ -15,6 +17,8 @@
       "import": "./src/index.js",
       "default": "./src/index.js"
     },
+    "./llms.txt": "./llms.txt",
+    "./docs/*": "./docs/*",
     "./*": "./src/*"
   },
   "keywords": [
@@ -26,11 +30,11 @@
     "eevenkoto"
   ],
   "dependencies": {
-    "@eevenkoto/core": "0.15.0",
-    "@eevenkoto/html": "0.15.0"
+    "@eevenkoto/core": "0.17.0",
+    "@eevenkoto/html": "0.17.0"
   },
   "peerDependencies": {
-    "@eevenkoto/css": "0.15.0",
+    "@eevenkoto/css": "0.17.0",
     "astro": "^4.0.0 || ^5.0.0 || ^6.0.0 || ^7.0.0"
   },
   "peerDependenciesMeta": {

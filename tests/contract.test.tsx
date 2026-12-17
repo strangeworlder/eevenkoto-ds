@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { createSSRApp, h } from 'vue';
 import { renderToString } from 'vue/server-renderer';
 import {
+  BUTTON_ICON_NAMES,
   ICON_NAMES,
   iconPaths,
   badgeClassNames,
@@ -1347,6 +1348,61 @@ describe('0.11.0 Features — Icons, LinkButton, EntityRef, Popover, Widths, Men
       expect(ICON_NAMES).toContain(name);
       expect(iconPaths[name].length).toBeGreaterThan(5);
     }
+    const addedIcons = [
+      'anchor',
+      'bank',
+      'baseball',
+      'bed',
+      'book',
+      'book-open',
+      'brightness',
+      'broadcast',
+      'cable-car',
+      'carpet',
+      'chemical',
+      'comment',
+      'compass',
+      'diamond',
+      'door',
+      'drafting-compass',
+      'exclamation',
+      'fire',
+      'flag',
+      'frost',
+      'gate',
+      'gem',
+      'heart',
+      'heartbeat',
+      'home',
+      'industry',
+      'key',
+      'lighthouse',
+      'magic-hat',
+      'mask',
+      'monument',
+      'moonset',
+      'music',
+      'paw',
+      'playcard',
+      'radar-chart',
+      'ramen',
+      'scale',
+      'ship',
+      'signal-tower',
+      'train',
+      'tree',
+      'volleyball',
+      'wall-clock',
+      'watchtower',
+      'water-pump',
+    ] as const;
+    for (const name of addedIcons) {
+      expect(ICON_NAMES).toContain(name);
+      expect(BUTTON_ICON_NAMES).toContain(name);
+      expect(iconPaths[name].length).toBeGreaterThan(5);
+    }
+    expect(ICON_NAMES.length).toBe(92);
+    expect(BUTTON_ICON_NAMES.length).toBe(88);
     for (const name of ICON_NAMES) {
       expect(typeof iconPaths[name]).toBe('string');
       expect(iconPaths[name].length).toBeGreaterThan(0);
@@ -2151,6 +2207,9 @@ import {
   readAloudBoxClassNames,
   npcCardClassNames,
   mapFrameClassNames,
+  mapPinClassNames,
+  mapRailClassNames,
+  mapExplorerClassNames,
   npcCardGridClassNames,
   contentGateClassNames,
 } from '@eevenkoto/core';
@@ -2162,6 +2221,9 @@ import {
   renderReadAloudBox,
   renderNpcCard,
   renderMapFrame,
+  renderMapPin,
+  renderMapRail,
+  renderMapExplorer,
   renderNpcCardGrid,
   renderContentGate,
 } from '@eevenkoto/html';
@@ -2173,6 +2235,9 @@ import {
   ReadAloudBox,
   NpcCard,
   MapFrame,
+  MapPin,
+  MapRail,
+  MapExplorer,
   NpcCardGrid,
   ContentGate,
 } from '@eevenkoto/react';
@@ -2184,6 +2249,9 @@ import {
   ReadAloudBox as VueReadAloudBox,
   NpcCard as VueNpcCard,
   MapFrame as VueMapFrame,
+  MapPin as VueMapPin,
+  MapRail as VueMapRail,
+  MapExplorer as VueMapExplorer,
   NpcCardGrid as VueNpcCardGrid,
   ContentGate as VueContentGate,
 } from '@eevenkoto/vue';
@@ -2448,5 +2516,136 @@ describe('0.12.0 Wave 3 — Domain components across HTML, React, and Vue', () =
     expect(renderWorkshop({ width: 'wide', controls: 'x' })).toContain('eevenkoto-workshop--wide');
     expect(renderToStaticMarkup(createElement(Workshop, { width: 'wide' }, 'x'))).toContain('eevenkoto-workshop--wide');
     expect(await vueHtml(VueWorkshop, { width: 'wide' })).toContain('eevenkoto-workshop--wide');
+  });
+
+  it('0.16.0 Interactive Cartography Suite parity (MapFrame extensions, MapPin, MapRail, MapExplorer)', async () => {
+    const mfCls = mapFrameClassNames({ interactive: true });
+    expect(mfCls).toContain('eevenkoto-map-frame--interactive');
+    const mfProps = {
+      title: 'Kallio',
+      scale: '1 : 5 000',
+      interactive: true,
+      svgHtml: '<svg viewBox="0 0 100 60"></svg>',
+      actionsHtml: '<button type="button">Avaa</button>',
+      insetHtml: '<span>Torkkelinmäki</span>',
+      footerHtml: '<div>Alueet</div>',
+      caption: 'Kuvateksti',
+    };
+    const mfHtml = renderMapFrame({ ...mfProps, attributes: { 'data-map-overview': true } });
+    expect(mfHtml).toContain(mfCls);
+    expect(mfHtml).toContain('data-map-overview');
+    expect(mfHtml).toContain('eevenkoto-map-frame__actions');
+    expect(mfHtml).toContain('eevenkoto-map-frame__inset');
+    expect(mfHtml).toContain('eevenkoto-map-frame__footer');
+    expect(renderToStaticMarkup(createElement(MapFrame, mfProps))).toContain('eevenkoto-map-frame__inset');
+    expect(await vueHtml(VueMapFrame, mfProps)).toContain('eevenkoto-map-frame__footer');
+
+    const pinCls = mapPinClassNames({
+      shape: 'shield',
+      variant: 'light',
+      dashed: true,
+      tone: 'accent',
+      size: 'sm',
+      active: true,
+      showLabel: 'always',
+      positioned: true,
+    });
+    expect(pinCls).toContain('eevenkoto-map-pin--positioned');
+    expect(pinCls).toContain('eevenkoto-map-pin--shape-shield');
+    expect(pinCls).toContain('eevenkoto-map-pin--light');
+    expect(pinCls).toContain('eevenkoto-map-pin--dashed');
+    expect(pinCls).toContain('eevenkoto-map-pin--tone-accent');
+    expect(pinCls).toContain('eevenkoto-map-pin--active');
+    const pinProps = {
+      label: 'Kallion kirkko',
+      x: '49%',
+      y: '34%',
+      shape: 'shield' as const,
+      variant: 'light' as const,
+      dashed: true,
+      symbol: '1',
+      tone: 'accent' as const,
+      size: 'sm' as const,
+      active: true,
+      showLabel: 'always' as const,
+      labelDirection: 'right' as const,
+      priority: 'primary' as const,
+    };
+    const pinHtml = renderMapPin({ ...pinProps, attributes: { 'data-map-pin': 'kirkko' } });
+    expect(pinHtml).toContain(pinCls);
+    expect(pinHtml).toContain('eevenkoto-map-pin__plate');
+    expect(pinHtml).toContain('aria-pressed="true"');
+    expect(pinHtml).toContain('data-label-dir="right"');
+    expect(pinHtml).toContain('data-priority="primary"');
+    expect(pinHtml).toContain('data-map-pin="kirkko"');
+    expect(pinHtml).toContain('--eevenkoto-map-pin-x:49%');
+    expect(renderToStaticMarkup(createElement(MapPin, pinProps))).toContain('data-label-dir="right"');
+    expect(await vueHtml(VueMapPin, pinProps)).toContain('eevenkoto-map-pin__plate');
+
+    const routeProps = {
+      label: 'Raitiolinja 4',
+      shape: 'route' as const,
+      symbol: 'L4',
+      accentColor: '#235b96',
+      interactive: false,
+    };
+    const routeHtml = renderMapPin(routeProps);
+    expect(routeHtml).toMatch(/^<span\b/);
+    expect(routeHtml).toContain('eevenkoto-map-pin--shape-route');
+    expect(routeHtml).toContain('eevenkoto-map-pin--static');
+    expect(routeHtml).not.toContain('eevenkoto-map-pin__plate');
+    expect(renderToStaticMarkup(createElement(MapPin, routeProps))).toMatch(/^<span\b/);
+    expect(await vueHtml(VueMapPin, routeProps)).toMatch(/^<span\b/);
+
+    const railCls = mapRailClassNames({ variant: 'auto', visible: true });
+    expect(railCls).toContain('eevenkoto-map-rail--auto');
+    expect(railCls).toContain('eevenkoto-map-rail--visible');
+    const railProps = {
+      title: 'Kallio 1924',
+      activeLabel: 'II',
+      activeName: 'Torkkelinmäki',
+      variant: 'auto' as const,
+      visible: true,
+      svgHtml: '<svg></svg>',
+      triggerAttributes: { 'data-map-floating-trigger': true },
+      activeNameAttributes: { 'data-map-active-name': true },
+    };
+    const railHtml = renderMapRail(railProps);
+    expect(railHtml).toContain(railCls);
+    expect(railHtml).toContain('data-map-floating-trigger');
+    expect(railHtml).toContain('data-map-active-name');
+    expect(renderToStaticMarkup(createElement(MapRail, railProps))).toContain('eevenkoto-map-rail__trigger');
+    expect(await vueHtml(VueMapRail, railProps)).toContain('eevenkoto-map-rail__trigger-stub');
+
+    const expCls = mapExplorerClassNames({ mode: 'dialog', open: true });
+    expect(expCls).toContain('eevenkoto-map-explorer--open');
+    const expProps = {
+      id: 'kallio-exp',
+      title: 'Kallio & Hakaniemi',
+      mode: 'dialog' as const,
+      open: true,
+      regionsLabel: 'Alueet',
+      layersLabel: 'Kerrokset',
+      regionsHtml: '<button type="button">Linjat</button>',
+      layersHtml: '<button type="button">Raitiolinjat</button>',
+      svgHtml: '<svg></svg>',
+      pinsHtml: pinHtml,
+      scaleLabel: '250 m',
+      scaleBarWidth: '96px',
+      legendLabel: 'Selite',
+      legendHtml: '<p>Selite</p>',
+      detailOpen: true,
+      detailHtml: '<article>Kohde</article>',
+      viewportAttributes: { 'data-map-viewport': true },
+      stageAttributes: { 'data-map-stage': true },
+    };
+    const expHtml = renderMapExplorer(expProps);
+    expect(expHtml).toContain('<dialog');
+    expect(expHtml).toContain('data-map-viewport');
+    expect(expHtml).toContain('data-map-stage');
+    expect(expHtml).toContain('eevenkoto-map-explorer__scale-bar');
+    expect(expHtml).toContain('eevenkoto-map-explorer__detail');
+    expect(renderToStaticMarkup(createElement(MapExplorer, expProps))).toContain('eevenkoto-map-explorer__zoom');
+    expect(await vueHtml(VueMapExplorer, expProps)).toContain('eevenkoto-map-explorer__scale-bar');
   });
 });

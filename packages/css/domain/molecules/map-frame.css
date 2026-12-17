@@ -1,20 +1,54 @@
 /* ==========================================================================
    EEVENKOTO DESIGN SYSTEM: MAP FRAME (TIER 3)
-   Figure wrapper for an inline SVG or image map with title, scale, caption.
+   1920s Baedeker lithograph map plate & Letterpress Calling Card wrapper for
+   inline SVG or raster maps. Guillotine-cut 0px outer trim, 4px paper margin,
+   concave-scooped inner passe-partout, parchment-grained cartouche header
+   closed by a brass accent rule, optical corner registration ticks, optional
+   header actions, viewport inset plate, footer compartment, and caption.
    ========================================================================== */
 
 .eevenkoto-map-frame {
+  --_eevenkoto-map-frame-noise: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.11'/%3E%3C/svg%3E");
   --_eevenkoto-map-frame-bg: var(
     --eevenkoto-map-frame-bg,
     var(--eevenkoto-color-surface-raised)
   );
+  --_eevenkoto-map-frame-header-bg: var(
+    --eevenkoto-map-frame-header-bg,
+    var(--eevenkoto-color-surface-subtle)
+  );
   --_eevenkoto-map-frame-viewport-bg: var(
     --eevenkoto-map-frame-viewport-bg,
-    var(--eevenkoto-color-surface-sunken)
+    var(--eevenkoto-map-canvas-bg, var(--eevenkoto-color-surface-sunken))
   );
   --_eevenkoto-map-frame-border-color: var(
     --eevenkoto-map-frame-border-color,
+    var(--eevenkoto-color-boundary-strong)
+  );
+  --_eevenkoto-map-frame-border-width: var(
+    --eevenkoto-map-frame-border-width,
+    var(--eevenkoto-line-width-sm)
+  );
+  --_eevenkoto-map-frame-inner-border-color: var(
+    --eevenkoto-map-frame-inner-border-color,
     var(--eevenkoto-color-boundary-subtle)
+  );
+  --_eevenkoto-map-frame-inner-border-width: var(
+    --eevenkoto-map-frame-inner-border-width,
+    var(--eevenkoto-line-width-sm)
+  );
+  --_eevenkoto-map-frame-accent-color: var(
+    --eevenkoto-map-frame-accent-color,
+    var(--eevenkoto-color-content-accent)
+  );
+  --_eevenkoto-map-frame-frame-gap: var(
+    --eevenkoto-map-frame-frame-gap,
+    var(--eevenkoto-space-1)
+  );
+  --_eevenkoto-map-frame-radius: var(--eevenkoto-map-frame-radius, 0);
+  --_eevenkoto-map-frame-inner-radius: var(
+    --eevenkoto-map-frame-inner-radius,
+    var(--eevenkoto-radius-sm)
   );
   --_eevenkoto-map-frame-text: var(
     --eevenkoto-map-frame-text,
@@ -24,43 +58,147 @@
     --eevenkoto-map-frame-muted,
     var(--eevenkoto-color-content-secondary)
   );
+  --_eevenkoto-map-frame-shadow: var(
+    --eevenkoto-map-frame-shadow,
+    0.2rem 0.2rem 0 var(--eevenkoto-color-depth-shadow-umbra),
+    0 0.2rem 0.4rem var(--eevenkoto-color-depth-shadow-penumbra)
+  );
+  --_eevenkoto-map-frame-highlight-stroke: var(
+    --eevenkoto-map-frame-highlight-stroke,
+    var(--eevenkoto-map-highlight-stroke, var(--eevenkoto-color-boundary-focus-outer))
+  );
+  --_eevenkoto-map-frame-highlight-fill: var(
+    --eevenkoto-map-frame-highlight-fill,
+    var(
+      --eevenkoto-map-highlight-fill,
+      color-mix(in oklch, var(--eevenkoto-color-boundary-focus-outer) 18%, transparent)
+    )
+  );
 
+  position: relative;
+  display: flex;
+  flex-direction: column;
   margin: var(--eevenkoto-space-4) 0;
-  padding: 0;
+  padding: var(--_eevenkoto-map-frame-frame-gap);
   background: var(--_eevenkoto-map-frame-bg);
   color: var(--_eevenkoto-map-frame-text);
-  border: var(--eevenkoto-line-width-sm) solid var(--_eevenkoto-map-frame-border-color);
-  border-radius: var(--eevenkoto-radius-md);
+  border: var(--_eevenkoto-map-frame-border-width) solid var(--_eevenkoto-map-frame-border-color);
+  border-radius: var(--_eevenkoto-map-frame-radius);
+  box-shadow: var(--_eevenkoto-map-frame-shadow);
   overflow: hidden;
   box-sizing: border-box;
+  font-family: var(--eevenkoto-font-sans);
+}
+
+.eevenkoto-map-frame::before {
+  content: '';
+  position: absolute;
+  inset: var(--_eevenkoto-map-frame-frame-gap);
+  border: var(--_eevenkoto-map-frame-inner-border-width) solid
+    var(--_eevenkoto-map-frame-inner-border-color);
+  border-radius: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+@supports (corner-shape: scoop) {
+  .eevenkoto-map-frame::before {
+    border-radius: var(--_eevenkoto-map-frame-inner-radius);
+    corner-shape: scoop;
+  }
 }
 
 .eevenkoto-map-frame__header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
-  gap: var(--eevenkoto-space-2);
-  padding: var(--eevenkoto-space-2) var(--eevenkoto-space-3);
-  border-block-end: var(--eevenkoto-line-width-sm) solid var(--_eevenkoto-map-frame-border-color);
+  gap: var(--eevenkoto-space-2) var(--eevenkoto-space-4);
+  padding: var(--eevenkoto-space-3) var(--eevenkoto-space-4);
+  background: var(--_eevenkoto-map-frame-noise), var(--_eevenkoto-map-frame-header-bg);
+  border-block-end: var(--eevenkoto-line-width-md) solid var(--_eevenkoto-map-frame-accent-color);
+}
+
+.eevenkoto-map-frame__header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--eevenkoto-space-1) var(--eevenkoto-space-3);
+  min-inline-size: 0;
 }
 
 .eevenkoto-map-frame__title {
   font-family: var(--eevenkoto-font-serif);
+  font-size: var(--eevenkoto-font-size-heading-4);
   font-weight: var(--eevenkoto-font-weight-bold);
+  letter-spacing: 0.015em;
+  line-height: var(--eevenkoto-line-height-snug);
 }
 
 .eevenkoto-map-frame__scale {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--eevenkoto-space-2);
   color: var(--_eevenkoto-map-frame-muted);
   font-size: var(--eevenkoto-font-size-caption);
+  line-height: var(--eevenkoto-line-height-snug);
+  font-variant-numeric: tabular-nums;
+}
+
+.eevenkoto-map-frame__title + .eevenkoto-map-frame__scale::before {
+  content: '';
+  display: inline-block;
+  inline-size: 0.38em;
+  block-size: 0.38em;
+  background-color: var(--_eevenkoto-map-frame-accent-color);
+  transform: rotate(45deg);
+  flex-shrink: 0;
+}
+
+.eevenkoto-map-frame__actions {
+  margin-inline-start: auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--eevenkoto-space-2);
+  flex-shrink: 0;
 }
 
 .eevenkoto-map-frame__viewport {
+  position: relative;
+  isolation: isolate;
   display: flex;
   justify-content: center;
+  align-items: center;
   padding: var(--eevenkoto-space-3);
   background: var(--_eevenkoto-map-frame-viewport-bg);
   overflow: auto;
+}
+
+/* Optical cartographic corner registration ticks (pure CSS, zero extra DOM). */
+.eevenkoto-map-frame__viewport::after {
+  content: '';
+  position: absolute;
+  inset: var(--eevenkoto-space-2);
+  pointer-events: none;
+  z-index: 1;
+  background:
+    linear-gradient(var(--_eevenkoto-map-frame-accent-color), var(--_eevenkoto-map-frame-accent-color))
+      0 0 / 1rem 0.1rem no-repeat,
+    linear-gradient(var(--_eevenkoto-map-frame-accent-color), var(--_eevenkoto-map-frame-accent-color))
+      0 0 / 0.1rem 1rem no-repeat,
+    linear-gradient(var(--_eevenkoto-map-frame-accent-color), var(--_eevenkoto-map-frame-accent-color))
+      100% 0 / 1rem 0.1rem no-repeat,
+    linear-gradient(var(--_eevenkoto-map-frame-accent-color), var(--_eevenkoto-map-frame-accent-color))
+      100% 0 / 0.1rem 1rem no-repeat,
+    linear-gradient(var(--_eevenkoto-map-frame-accent-color), var(--_eevenkoto-map-frame-accent-color))
+      0 100% / 1rem 0.1rem no-repeat,
+    linear-gradient(var(--_eevenkoto-map-frame-accent-color), var(--_eevenkoto-map-frame-accent-color))
+      0 100% / 0.1rem 1rem no-repeat,
+    linear-gradient(var(--_eevenkoto-map-frame-accent-color), var(--_eevenkoto-map-frame-accent-color))
+      100% 100% / 1rem 0.1rem no-repeat,
+    linear-gradient(var(--_eevenkoto-map-frame-accent-color), var(--_eevenkoto-map-frame-accent-color))
+      100% 100% / 0.1rem 1rem no-repeat;
 }
 
 .eevenkoto-map-frame__viewport :is(svg, img) {
@@ -69,18 +207,117 @@
   block-size: auto;
 }
 
-.eevenkoto-map-frame__caption {
+.eevenkoto-map-frame__inset {
+  position: absolute;
+  inset-block-end: var(--eevenkoto-space-4);
+  inset-inline-end: var(--eevenkoto-space-4);
+  z-index: 2;
+  max-inline-size: min(22rem, calc(100% - var(--eevenkoto-space-8)));
   padding: var(--eevenkoto-space-2) var(--eevenkoto-space-3);
+  background: var(--_eevenkoto-map-frame-bg);
+  color: var(--_eevenkoto-map-frame-text);
+  border: var(--_eevenkoto-map-frame-border-width) solid var(--_eevenkoto-map-frame-border-color);
+  border-radius: 0;
+  box-shadow: var(--_eevenkoto-map-frame-shadow);
+  font-size: var(--eevenkoto-font-size-caption);
+  line-height: var(--eevenkoto-line-height-snug);
+}
+
+/* Interactive SVG region feedback (works with both generic region & app hooks). */
+.eevenkoto-map-frame__viewport
+  :is([data-map-region], [data-map-subdistrict], [data-section-target], a[href]) {
+  cursor: pointer;
+  transition:
+    fill var(--eevenkoto-duration-2) var(--eevenkoto-ease-standard),
+    stroke var(--eevenkoto-duration-2) var(--eevenkoto-ease-standard),
+    stroke-width var(--eevenkoto-duration-2) var(--eevenkoto-ease-standard);
+}
+
+.eevenkoto-map-frame--interactive
+  .eevenkoto-map-frame__viewport
+  :is([data-map-region], [data-map-subdistrict], [data-section-target]):hover,
+.eevenkoto-map-frame__viewport
+  :is([data-map-region], [data-map-subdistrict], [data-section-target])[data-active='true'],
+.eevenkoto-map-frame__viewport
+  :is([data-map-region], [data-map-subdistrict], [data-section-target])[aria-current='location'] {
+  stroke: var(--_eevenkoto-map-frame-highlight-stroke);
+  fill: var(--_eevenkoto-map-frame-highlight-fill);
+}
+
+.eevenkoto-map-frame__viewport
+  :is([data-map-region], [data-map-subdistrict], [data-section-target], a[href]):focus-visible {
+  outline: var(--eevenkoto-line-width-md) solid var(--eevenkoto-color-boundary-focus-outer);
+  outline-offset: 2px;
+}
+
+.eevenkoto-map-frame__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--eevenkoto-space-2) var(--eevenkoto-space-4);
+  padding: var(--eevenkoto-space-3) var(--eevenkoto-space-4);
+  border-block-start: var(--_eevenkoto-map-frame-inner-border-width) solid
+    var(--_eevenkoto-map-frame-inner-border-color);
+  font-size: var(--eevenkoto-font-size-body-sm);
+}
+
+.eevenkoto-map-frame__caption {
+  padding: var(--eevenkoto-space-2) var(--eevenkoto-space-4);
   color: var(--_eevenkoto-map-frame-muted);
   font-size: var(--eevenkoto-font-size-caption);
+  line-height: var(--eevenkoto-line-height-snug);
+  border-block-start: var(--_eevenkoto-map-frame-inner-border-width) solid
+    var(--_eevenkoto-map-frame-inner-border-color);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eevenkoto-map-frame__viewport
+    :is([data-map-region], [data-map-subdistrict], [data-section-target], a[href]) {
+    transition: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .eevenkoto-map-frame,
+  .eevenkoto-map-frame::before,
+  .eevenkoto-map-frame__header,
+  .eevenkoto-map-frame__inset,
+  .eevenkoto-map-frame__footer,
+  .eevenkoto-map-frame__caption {
+    border-color: CanvasText;
+    box-shadow: none;
+  }
+
+  .eevenkoto-map-frame__header {
+    background: Canvas;
+  }
+
+  .eevenkoto-map-frame__viewport::after {
+    display: none;
+  }
+
+  .eevenkoto-map-frame__viewport
+    :is([data-map-region], [data-map-subdistrict], [data-section-target])[data-active='true'],
+  .eevenkoto-map-frame__viewport
+    :is([data-map-region], [data-map-subdistrict], [data-section-target])[aria-current='location'] {
+    stroke: Highlight;
+  }
 }
 
 @media print {
   .eevenkoto-map-frame {
     break-inside: avoid;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+    box-shadow: none;
   }
 
   .eevenkoto-map-frame__viewport {
     overflow: visible;
+  }
+
+  .eevenkoto-map-frame__actions {
+    display: none;
   }
 }

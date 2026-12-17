@@ -16,7 +16,7 @@
     "test": "vitest run",
     "test:storybook": "vitest run --config apps/storybook/vitest.config.ts",
     "contrast": "node scripts/contrast-audit.mjs",
-    "ci": "npm run build && npm run lint:css && npm run contrast && npm run test && npm run generate:llms",
+    "ci": "npm run build && npm run lint:css && npm run contrast && npm run generate:llms && npm run test",
     "storybook": "npm run storybook -w @eevenkoto/storybook",
     "build-storybook": "npm run build && npm run build-storybook -w @eevenkoto/storybook"
   },

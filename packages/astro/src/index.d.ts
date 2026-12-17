@@ -348,6 +348,9 @@ import type {
   ReadAloudBoxProps,
   NpcCardProps,
   MapFrameProps,
+  MapPinProps,
+  MapRailProps,
+  MapExplorerProps,
   NpcCardGridProps,
   ContentGateProps,
 } from '@eevenkoto/core';
@@ -359,6 +362,9 @@ export type {
   ReadAloudBoxProps,
   NpcCardProps,
   MapFrameProps,
+  MapPinProps,
+  MapRailProps,
+  MapExplorerProps,
   NpcCardGridProps,
   ContentGateProps,
 };
@@ -370,5 +376,10 @@ export declare const EntityPreview: AstroComponent<EntityPreviewProps>;
 export declare const ReadAloudBox: AstroComponent<ReadAloudBoxProps>;
 export declare const NpcCard: AstroComponent<NpcCardProps>;
 export declare const MapFrame: AstroComponent<MapFrameProps>;
+export declare const MapPin: AstroComponent<
+  MapPinProps & { style?: string | Record<string, string | number | undefined> }
+>;
+export declare const MapRail: AstroComponent<MapRailProps>;
+export declare const MapExplorer: AstroComponent<MapExplorerProps>;
 export declare const NpcCardGrid: AstroComponent<NpcCardGridProps>;
 export declare const ContentGate: AstroComponent<ContentGateProps>;

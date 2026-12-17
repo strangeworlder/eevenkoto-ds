@@ -1,0 +1,155 @@
+import { Meta, Canvas, Controls, ArgTypes } from '@storybook/addon-docs/blocks';
+import * as MapExplorerStories from './MapExplorer.stories';
+
+<Meta of={MapExplorerStories} />
+
+# MapExplorer
+
+1920s Cartographer's Light-Table / Brass-Trimmed Atlas Folio organism for pan/zoom exploration of TTRPG district, overland, and dungeon maps. Ships as a native `<dialog>` top-layer lightbox (`mode="dialog"`, default) or an embedded workbench (`mode="inline"`), keeping gesture math and dialog lifecycle in the host app while providing complete accessible markup, HUD instruments, and 1920s cartographic chrome.
+
+<Canvas of={MapExplorerStories.Default} />
+
+```html
+<dialog class="eevenkoto-map-explorer" aria-labelledby="kallio-title">
+  <header class="eevenkoto-map-explorer__header">
+    <div class="eevenkoto-map-explorer__title-group">
+      <h2 id="kallio-title" class="eevenkoto-map-explorer__title">Kallio &amp; Hakaniemi 1924</h2>
+    </div>
+  </header>
+  <div class="eevenkoto-map-explorer__viewport" data-zoom-tier="overview" data-deep-zoom="false">
+    <div class="eevenkoto-map-explorer__stage">
+      <div class="eevenkoto-map-explorer__map"><svg viewBox="0 0 800 520"></svg></div>
+      <div class="eevenkoto-map-explorer__pins">...</div>
+    </div>
+    <div class="eevenkoto-map-explorer__scale">
+      <div class="eevenkoto-map-explorer__scale-ticks">
+        <span>0</span>
+        <span class="eevenkoto-map-explorer__scale-label">250 m</span>
+      </div>
+      <div class="eevenkoto-map-explorer__scale-bar" aria-hidden="true"></div>
+    </div>
+  </div>
+</dialog>
+```
+
+<Controls of={MapExplorerStories.Default} />
+
+## Why to use
+
+Interactive district and campaign maps require coordinated framing across a parchment cartouche header, categorized region focus vs. layer toggles, an optical pan/zoom viewport with corner registration marks, an opaque surveyor zoom bar, a dynamic 4-segment alternating lithograph scale bar, a collapsible legend panel, and a responsive landmark detail dock. `MapExplorer` composes Eevenkoto's existing atoms (`Button`, `Icon`, `Chip`, `Panel`, `MapPin`, `EntityPreview` / `Card`) into a cohesive, contrast-safe atlas surface without shipping a generic Core `Dialog`.
+
+## When to use
+
+- Use `mode="dialog"` (default) when launching an interactive atlas from a chapter [MapFrame](?path=/docs/domain-molecules-mapframe--docs) or [MapRail](?path=/docs/domain-molecules-maprail--docs). Your app owns `dialog.showModal()`, `dialog.close()`, focus return, and pointer pan/zoom math — use `syncMapStage`, `syncMapScaleBar`, and `syncMapPin` from `@eevenkoto/html/dom` to drive the CSS custom properties cleanly.
+- Use `mode="inline"` for dedicated full-page atlas routes, Storybook demos, and printable embedded map workbenches.
+- Compose [EntityPreview](?path=/docs/domain-molecules-entitypreview--docs) or [Card](?path=/docs/core-molecules-card--docs) inside the `detail` slot instead of inventing custom landmark card chrome.
+- **Companion stylesheets:** `map-explorer.css` imports `button.css`, `icon.css`, and `panel.css` automatically. Import `@eevenkoto/css/map-pin.css`, `@eevenkoto/css/chip.css`, `@eevenkoto/css/badge.css`, `@eevenkoto/css/link-button.css`, and `@eevenkoto/css/entity-preview.css` (or `card.css`) for the slotted elements you render.
+
+<Canvas of={MapExplorerStories.DetailZoomWithLegend} />
+
+<Canvas of={MapExplorerStories.NativeDialogLightbox} />
+
+## API reference
+
+| Prop | Type | Default | Description |
+| --- | --- | --- | --- |
+| `id` | `string` | — | Optional host `<dialog>` / `<section>` `id`. |
+| `title` / `subtitle` | `string` | required / — | Cartouche header heading and optional subtitle. |
+| `ariaLabel` | `string` | — | Overrides `aria-labelledby` pointing at the header title. |
+| `mode` | `'dialog' \| 'inline'` | `'dialog'` | Native `<dialog>` lightbox vs. embedded `<section>` workbench. |
+| `open` | `boolean` | `false` | Sets `open`, `data-open`, and `--open` in dialog mode. |
+| `closeLabel` | `string` | `'Close map'` | Accessible label on the dialog close button. |
+| `showZoomControls` | `boolean` | `true` | Renders the vertical `+` / `−` / `reset` surveyor zoom bar. |
+| `zoomInLabel` / `zoomOutLabel` / `zoomResetLabel` | `string` | English defaults | Accessible labels for zoom controls (override when localized). |
+| `scaleLabel` / `scaleBarWidth` | `string` | — | Formatted scale distance (`250 m`) and graphical bar width (`96px`). |
+| `legendLabel` / `legendOpen` | `string` / `boolean` | `'Legend'` / `false` | Toggle button + `Panel` title and initial expanded state. |
+| `detailOpen` | `boolean` | `false` | Initial open state of the landmark detail dock (`hidden` when `false`). |
+| `zoomTier` / `deepZoom` | `'overview' \| 'detail'` / `boolean` | `'overview'` / `false` | Written to viewport `data-zoom-tier` and `data-deep-zoom` (reveals `MapPin` labels in `detail`). |
+| `regionsLabel` / `layersLabel` | `string` | — | Optional uppercase micro-labels separating camera focus controls from layer toggles. |
+| `svgHtml` / `pinsHtml` / `regionsHtml` / `layersHtml` / `legendHtml` / `detailHtml` | `string` | — | Pre-rendered HTML inputs mirroring native Astro/Vue/React slots 1:1. |
+| `*Attributes` | `MapAttributes` | — | Targeted `data-*` / `aria-*` forwarding (`closeAttributes`, `viewportAttributes`, `stageAttributes`, `zoomInAttributes`, `zoomOutAttributes`, `zoomResetAttributes`, `scaleBarAttributes`, `scaleLabelAttributes`, `legendToggleAttributes`, `legendPanelAttributes`, `detailAttributes`). |
+
+<ArgTypes of={MapExplorerStories} />
+
+### Public CSS override tokens
+
+| Token | Purpose |
+| --- | --- |
+| `--eevenkoto-map-explorer-bg` | Atlas frame and HUD surface fill (`surface-raised`) |
+| `--eevenkoto-map-explorer-header-bg` | Cartouche header fill (`surface-subtle`) |
+| `--eevenkoto-map-explorer-toolbar-bg` | Instrument ribbon fill (`surface-subtle`) |
+| `--eevenkoto-map-explorer-canvas-bg` | Map viewport canvas fill (`--eevenkoto-map-canvas-bg` or `surface-sunken`) |
+| `--eevenkoto-map-explorer-text` / `--eevenkoto-map-explorer-muted` | Primary (`content-primary`) and secondary (`content-secondary`) inks |
+| `--eevenkoto-map-explorer-border-color` / `--eevenkoto-map-explorer-inner-border-color` | Outer trim (`boundary-strong`) and inner passe-partout / hairlines (`boundary-subtle`) |
+| `--eevenkoto-map-explorer-accent-color` / `--eevenkoto-map-explorer-accent-strong` | Header rule & corner ticks (`content-accent`) and mobile sheet top bar (`content-accent-strong`) |
+| `--eevenkoto-map-explorer-scrim` | Native `<dialog>::backdrop` scrim (`depth-scrim`) |
+| `--eevenkoto-map-explorer-shadow` / `--eevenkoto-map-explorer-hud-shadow` | Outer atlas and floating HUD elevation shadows |
+| `--eevenkoto-map-explorer-height` | Workbench block-size in `--inline` mode (`56rem`) |
+| `--eevenkoto-map-explorer-highlight-stroke` / `--eevenkoto-map-explorer-highlight-fill` | Active SVG region highlight (`boundary-focus-outer`) |
+| `--eevenkoto-map-stage-width` / `--eevenkoto-map-stage-height` / `--eevenkoto-map-stage-aspect` / `--eevenkoto-map-stage-x` / `--eevenkoto-map-stage-y` / `--eevenkoto-map-stage-scale` / `--eevenkoto-map-stage-inv-scale` | Live stage sizing, optional aspect lock (unitless `width / height` ratio for static/SSR pin alignment), transform, and pin counter-scale variables driven by `syncMapStage()` |
+| `--eevenkoto-map-scale-bar-width` | Live lithograph scale bar length driven by `syncMapScaleBar()` (`8rem` default) |
+
+## Framework packages
+
+```ts
+import '@eevenkoto/css/styles.css';
+import '@eevenkoto/css/map-explorer.css';
+import '@eevenkoto/css/map-pin.css';
+import { renderMapExplorer, renderMapPin } from '@eevenkoto/html';
+
+renderMapExplorer({
+  title: 'Kallio 1924',
+  mode: 'inline',
+  svgHtml: '<svg viewBox="0 0 800 520"></svg>',
+  pinsHtml: renderMapPin({ label: 'Kallion kirkko', x: '49%', y: '34%' }),
+  scaleLabel: '250 m',
+});
+```
+
+```tsx
+import '@eevenkoto/css/styles.css';
+import '@eevenkoto/css/map-explorer.css';
+import '@eevenkoto/css/map-pin.css';
+import { MapExplorer, MapPin } from '@eevenkoto/react';
+
+<MapExplorer
+  title="Kallio 1924"
+  mode="inline"
+  scaleLabel="250 m"
+  pins={<MapPin label="Kallion kirkko" x="49%" y="34%" />}
+>
+  <svg viewBox="0 0 800 520" />
+</MapExplorer>
+```
+
+```vue
+<script setup>
+import '@eevenkoto/css/styles.css';
+import '@eevenkoto/css/map-explorer.css';
+import '@eevenkoto/css/map-pin.css';
+import { MapExplorer, MapPin } from '@eevenkoto/vue';
+</script>
+
+<template>
+  <MapExplorer title="Kallio 1924" mode="inline" scale-label="250 m">
+    <svg viewBox="0 0 800 520" />
+    <template #pins>
+      <MapPin label="Kallion kirkko" x="49%" y="34%" />
+    </template>
+  </MapExplorer>
+</template>
+```
+
+```astro
+---
+import '@eevenkoto/css/styles.css';
+import '@eevenkoto/css/map-explorer.css';
+import '@eevenkoto/css/map-pin.css';
+import { MapExplorer, MapPin } from '@eevenkoto/astro';
+---
+
+<MapExplorer title="Kallio 1924" mode="inline" scaleLabel="250 m">
+  <svg viewBox="0 0 800 520" />
+  <MapPin slot="pins" label="Kallion kirkko" x="49%" y="34%" />
+</MapExplorer>
+```

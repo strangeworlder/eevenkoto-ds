@@ -1,10 +1,12 @@
 {
   "name": "@eevenkoto/core",
-  "version": "0.15.0",
+  "version": "0.17.0",
   "description": "Eevenkoto shared prop types and className helpers",
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "llms.txt",
+    "docs"
   ],
   "main": "./dist/index.js",
   "module": "./dist/index.js",
@@ -13,7 +15,9 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    }
+    },
+    "./llms.txt": "./llms.txt",
+    "./docs/*": "./docs/*"
   },
   "scripts": {
     "build": "tsup src/index.ts --format esm --dts --clean",

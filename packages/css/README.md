@@ -19,7 +19,7 @@ import '@eevenkoto/css/styles.css';
 import '@eevenkoto/css/button.css';
 ```
 
-Import one sheet per component (flat paths). **Core:** `button`, `link-button`, `badge`, `status-dot`, `swatch`, `chip`, `heading`, `paragraph`, `list` (covers `List` + `ListItem`), `caption`, `frame`, `image`, `scroll`, `table-cell`, `icon`, `popover`, `inline-ref`, `avatar`, `input`, `checkbox`, `radio`, `select`, `toast`, `divider`, `progress-bar`, `property` (covers `Property` + `PropertyList`), `stat`, `flow`, `notice`, `field`, `checkbox-group`, `radio-group`, `stepper`, `segmented-control`, `card`, `tooltip-card`, `menu`, `catalog` (covers `Catalog` + `CatalogTile`), `prose`, `table`, `floating-banner`, `disclosure`, `chip-group`, `table-of-contents`, `section-header`, `table-shell`, `workshop`, `tier-card`, `account-menu`. **Domain:** `ability-name`, `entity-ref`, `ability-score` (covers `AbilityScore` + `AbilityScoreGroup`), `statblock-feature`, `statblock-section`, `statblock`, `spellblock`, `equipment-block`, `equipment-workshop`, `license-bar`, `document-header`, `content-table`, `entity-preview`, `read-aloud-box`, `npc-card`, `npc-card-grid`, `map-frame`, `content-gate`. Composed organisms such as `Statblock`, `Spellblock`, and `EquipmentBlock` import their atom/molecule companion sheets explicitly (for example `heading.css`, `caption.css`, `badge.css`, `chip.css`, `list.css`, `notice.css`, `button.css`, and `ability-name.css` for `EquipmentBlock`; see each component’s Storybook **Framework packages** section).
+Import one sheet per component (flat paths). **Core:** `button`, `link-button`, `badge`, `status-dot`, `swatch`, `chip`, `heading`, `paragraph`, `list` (covers `List` + `ListItem`), `caption`, `frame`, `image`, `scroll`, `table-cell`, `icon`, `popover`, `inline-ref`, `avatar`, `input`, `checkbox`, `radio`, `select`, `toast`, `divider`, `progress-bar`, `property` (covers `Property` + `PropertyList`), `stat`, `flow`, `notice`, `field`, `checkbox-group`, `radio-group`, `stepper`, `segmented-control`, `card`, `panel`, `swatch-button`, `tooltip-card`, `menu`, `catalog` (covers `Catalog` + `CatalogTile`), `prose`, `table`, `floating-banner`, `disclosure`, `chip-group`, `table-of-contents`, `section-header`, `table-shell`, `workshop`, `tier-card`, `account-menu`. **Domain:** `ability-name`, `entity-ref`, `map-pin`, `ability-score` (covers `AbilityScore` + `AbilityScoreGroup`), `statblock-feature`, `statblock-section`, `statblock`, `spellblock`, `equipment-block`, `equipment-workshop`, `license-bar`, `document-header`, `content-table`, `entity-preview`, `read-aloud-box`, `npc-card`, `npc-card-grid`, `map-frame`, `map-rail`, `map-explorer`, `content-gate`. Composed organisms such as `Statblock`, `Spellblock`, and `EquipmentBlock` import their atom/molecule companion sheets explicitly (for example `heading.css`, `caption.css`, `badge.css`, `chip.css`, `list.css`, `notice.css`, `button.css`, and `ability-name.css` for `EquipmentBlock`; see `docs/components.md` inside this package).
 
 `styles.css` pulls Inter/Outfit from Google Fonts.
 
@@ -40,7 +40,22 @@ Set `data-theme="light"` (default) or `data-theme="dark"` on `<html>` (or `<body
 
 **Never** reference hue primitives (`--eevenkoto-color-turquoise-*`, `parchment-*`, `obsidian-*`, `gold-*`, `green-*`, `orange-*`, `crimson-*`, `purple-*`), rem ladder steps (`--eevenkoto-font-size-xs`…`3xl`), private `--_eevenkoto-*` bridges, `opacity` for disabled UI, global/container `text-box-trim`, raw `z-index` numbers outside `--eevenkoto-z-*`, or raw `oklch()` / hex in app or component stylesheets.
 
-For agents & site upgrades: feed Storybook `http://localhost:6006/llms.txt` or `/llms-full.txt` (generated via `npm run generate:llms`), and see `docs/migration-0.14-calling-card-surfaces.md`, `docs/migration-0.13-playbill-chrome-and-icons.md`, `docs/migration-0.12-frontend-gap-resolution.md`, and `docs/migration-token-architecture-and-a11y.md` when upgrading a consuming site. Contributors editing this package: see root `AGENTS.md`.
+## Bundled docs & AI agent instructions
+
+This package ships version-locked offline documentation directly inside `node_modules/@eevenkoto/css/`:
+
+- [`llms.txt`](./llms.txt) — Consumer & agent entrypoint: rules, visual form language, quick component chooser, and full 76-component directory
+- [`docs/tokens.md`](./docs/tokens.md) — Complete Tier 2 semantic color & metric token reference, typography scale, dark mode, and minimum-class defaults
+- [`docs/components.md`](./docs/components.md) — All 76 components: host CSS, auto-imports, companion CSS notes, canonical HTML markup, Do/Don't rules, and public `--eevenkoto-<component>-*` override tokens
+- [`docs/recipes.md`](./docs/recipes.md) — Composition recipes, class entry recipe, print columns, product scope decisions, and glossary
+
+Add this line to your consuming project's `AGENTS.md` (or agent rules) so coding agents read the installed version before writing UI:
+
+```md
+Before building or styling UI, read `node_modules/@eevenkoto/css/llms.txt` (and your installed framework package's `llms.txt`, e.g. `node_modules/@eevenkoto/astro/llms.txt`).
+```
+
+When upgrading across versions in the DS repository, see `docs/migration-0.16-interactive-maps.md`, `docs/migration-0.15-workshop-and-swatch-controls.md`, `docs/migration-0.14-calling-card-surfaces.md`, `docs/migration-0.13-playbill-chrome-and-icons.md`, `docs/migration-0.12-frontend-gap-resolution.md`, and `docs/migration-token-architecture-and-a11y.md` (also served at Storybook `/llms-full.txt`). Contributors editing this package: see root `AGENTS.md`.
 
 ## Markup
 

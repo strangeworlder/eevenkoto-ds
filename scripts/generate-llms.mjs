@@ -1,19 +1,26 @@
 /**
- * Generate llms.txt + llms-full.txt from package READMEs and Storybook foundations MDX.
- * Writes to apps/storybook/public/ (served at /llms.txt) and repo root (workspace feed-in).
+ * Generate llms.txt + llms-full.txt from package READMEs and Storybook foundations MDX,
+ * plus self-contained offline consumer & agent docs inside every npm package under packages/*.
  *
- * Do not hand-edit the outputs — change the sources and re-run.
+ * Writes to:
+ * - apps/storybook/public/ (served at /llms.txt, /llms-full.txt, /AGENTS.md)
+ * - repo root (llms.txt, llms-full.txt workspace feed-in)
+ * - packages/<pkg>/llms.txt + packages/<pkg>/docs/*.md (shipped in npm tarballs)
+ *
+ * Do not hand-edit the outputs — change the sources and re-run `npm run generate:llms`.
  */
-import {
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-  copyFileSync,
-  existsSync,
-  readdirSync,
-} from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  SKIP_COMPONENT_MDX,
+  extractApiTables,
+  firstMarkdownSection,
+  mdxToMarkdown,
+  storybookDocsPath,
+  walkFiles,
+} from './mdx-utils.mjs';
+import { generatePackageDocs } from './generate-package-docs.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '..');
@@ -30,6 +37,16 @@ const USE_SOURCES = [
   { title: 'Tokens', path: 'apps/storybook/src/tokens/Tokens.mdx', kind: 'mdx' },
   { title: 'Typography', path: 'apps/storybook/src/foundations/typography.mdx', kind: 'mdx' },
   {
+    title: 'Composition recipes',
+    path: 'apps/storybook/src/foundations/composition-recipes.mdx',
+    kind: 'mdx',
+  },
+  {
+    title: 'Class entry recipe',
+    path: 'apps/storybook/src/foundations/class-entry-recipe.mdx',
+    kind: 'mdx',
+  },
+  {
     title: 'Upgrading & Consumer Migration Guide',
     path: 'docs/migration-token-architecture-and-a11y.md',
     kind: 'md',
@@ -42,6 +59,31 @@ const USE_SOURCES = [
   {
     title: 'Migrating to 0.13 — Playbill Notice, Stamp Badge & Engraved Icons',
     path: 'docs/migration-0.13-playbill-chrome-and-icons.md',
+    kind: 'md',
+  },
+  {
+    title: 'Migrating to 0.14 — Calling Card Surfaces',
+    path: 'docs/migration-0.14-calling-card-surfaces.md',
+    kind: 'md',
+  },
+  {
+    title: 'Migrating to 0.15 — Workshop, SwatchButton & Panel Controls',
+    path: 'docs/migration-0.15-workshop-and-swatch-controls.md',
+    kind: 'md',
+  },
+  {
+    title: 'Migrating to 0.16 — Interactive Cartography Suite',
+    path: 'docs/migration-0.16-interactive-maps.md',
+    kind: 'md',
+  },
+  {
+    title: 'Migrating EquipmentBlock Stat Row',
+    path: 'docs/migration-equipment-block-stat-row.md',
+    kind: 'md',
+  },
+  {
+    title: 'Migrating EquipmentWorkshop Chassis',
+    path: 'docs/migration-equipment-workshop-chassis.md',
     kind: 'md',
   },
 ];
@@ -97,211 +139,7 @@ const AUTHOR_SOURCES = [
     path: 'apps/storybook/src/foundations/print-columns.mdx',
     kind: 'mdx',
   },
-  {
-    title: 'Class entry recipe',
-    path: 'apps/storybook/src/foundations/class-entry-recipe.mdx',
-    kind: 'mdx',
-  },
-  {
-    title: 'Composition recipes',
-    path: 'apps/storybook/src/foundations/composition-recipes.mdx',
-    kind: 'mdx',
-  },
 ];
-
-const SKIP_COMPONENT_MDX = new Set(['TypographySample.mdx']);
-
-function htmlInlineToMarkdown(fragment) {
-  const codeSpans = [];
-  const withProtectedCode = fragment
-    .replace(/\{\s*['"`]([\s\S]*?)['"`]\s*\}/g, '$1')
-    .replace(/<code>([\s\S]*?)<\/code>/gi, (_m, inner) => {
-      const decoded = inner
-        .replace(/\{\s*['"`]([\s\S]*?)['"`]\s*\}/g, '$1')
-        .replace(/&lt;/g, '<')
-        .replace(/&gt;/g, '>')
-        .replace(/&amp;/g, '&')
-        .replace(/&quot;/g, '"')
-        .trim();
-      const token = `\u0000ICODE_${codeSpans.length}\u0000`;
-      codeSpans.push(`\`${decoded}\``);
-      return token;
-    });
-
-  return withProtectedCode
-    .replace(/<a\s+[^>]*href=['"]([^'"]+)['"][^>]*>([\s\S]*?)<\/a>/gi, (_m, href, text) => {
-      const cleanText = text.replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
-      return `[${cleanText}](${href})`;
-    })
-    .replace(/<(?:strong|b)>([\s\S]*?)<\/(?:strong|b)>/gi, '**$1**')
-    .replace(/<(?:em|i)>([\s\S]*?)<\/(?:em|i)>/gi, '*$1*')
-    .replace(/<li>([\s\S]*?)<\/li>/gi, (_m, item) => `${item.trim()} `)
-    .replace(/<\/?[A-Za-z][^>]*>/g, '')
-    .replace(/&ldquo;|&rdquo;/g, '"')
-    .replace(/&lsquo;|&rsquo;/g, "'")
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&amp;/g, '&')
-    .replace(/&quot;/g, '"')
-    .replace(/\{[^{}]*\}/g, '')
-    .replace(/\s+/g, ' ')
-    .replace(/\u0000ICODE_(\d+)\u0000/g, (_m, idx) => codeSpans[Number(idx)])
-    .trim();
-}
-
-function findBalancedBrace(str, openIdx) {
-  let depth = 0;
-  let inTag = false;
-  let quote = '';
-  for (let i = openIdx; i < str.length; i++) {
-    const ch = str[i];
-    if (quote) {
-      if (ch === '\\') i++;
-      else if (ch === quote) quote = '';
-      continue;
-    }
-    if (ch === '<' && /[A-Za-z/]/.test(str[i + 1] || '')) {
-      inTag = true;
-      continue;
-    }
-    if (inTag && ch === '>') {
-      inTag = false;
-      continue;
-    }
-    if (inTag && (ch === '"' || ch === "'" || ch === '`')) {
-      quote = ch;
-    } else if (ch === '{') {
-      depth++;
-      // Handle JS string literals inside nested JSX expressions like {'{false}'}
-      const nextNonSpace = str.slice(i + 1).match(/^\s*(['"`])/);
-      if (nextNonSpace && depth > 1) {
-        const q = nextNonSpace[1];
-        const qStart = str.indexOf(q, i + 1);
-        let qEnd = qStart + 1;
-        while (qEnd < str.length) {
-          if (str[qEnd] === '\\') qEnd += 2;
-          else if (str[qEnd] === q) break;
-          else qEnd++;
-        }
-        if (qEnd < str.length) i = qEnd;
-      }
-    } else if (ch === '}') {
-      depth--;
-      if (depth === 0) return i;
-    }
-  }
-  return -1;
-}
-
-function findJsxTagEnd(str, startIdx) {
-  let quote = '';
-  for (let i = startIdx + 1; i < str.length; i++) {
-    const ch = str[i];
-    if (quote) {
-      if (ch === '\\') i++;
-      else if (ch === quote) quote = '';
-      continue;
-    }
-    if (ch === "'" || ch === '"' || ch === '`') {
-      quote = ch;
-    } else if (ch === '{') {
-      const closeBrace = findBalancedBrace(str, i);
-      if (closeBrace < 0) return -1;
-      i = closeBrace;
-    } else if (ch === '>') {
-      return i;
-    }
-  }
-  return -1;
-}
-
-function extractJsxProp(attrs, propName) {
-  const re = new RegExp(`\\b${propName}=\\{`);
-  const m = re.exec(attrs);
-  if (!m) return '';
-  const openIdx = m.index + m[0].length - 1;
-  const closeIdx = findBalancedBrace(attrs, openIdx);
-  if (closeIdx < 0) return '';
-  return attrs.slice(openIdx + 1, closeIdx);
-}
-
-function stripOrConvertJsxComponents(input) {
-  let out = '';
-  let i = 0;
-  while (i < input.length) {
-    if (input[i] === '<' && /[A-Z]/.test(input[i + 1] || '')) {
-      const nameMatch = input.slice(i + 1).match(/^([A-Z][\w.]*)/);
-      if (nameMatch) {
-        const tagName = nameMatch[1];
-        const tagEnd = findJsxTagEnd(input, i);
-        if (tagEnd > i) {
-          const selfClosing = input[tagEnd - 1] === '/';
-          const attrs = input.slice(i + 1 + tagName.length, selfClosing ? tagEnd - 1 : tagEnd);
-          if (selfClosing) {
-            if (tagName === 'DoDont') {
-              const doHtml = htmlInlineToMarkdown(extractJsxProp(attrs, 'do'));
-              const dontHtml = htmlInlineToMarkdown(extractJsxProp(attrs, 'dont'));
-              const parts = [];
-              if (doHtml) parts.push(`**Do:** ${doHtml}`);
-              if (dontHtml) parts.push(`**Don't:** ${dontHtml}`);
-              out += parts.join(' ');
-            }
-            i = tagEnd + 1;
-            continue;
-          }
-          const closeTag = `</${tagName}>`;
-          const closeIdx = input.indexOf(closeTag, tagEnd + 1);
-          if (closeIdx >= 0) {
-            const inner = input.slice(tagEnd + 1, closeIdx);
-            const rendered = htmlInlineToMarkdown(inner);
-            const prefix =
-              tagName === 'Do'
-                ? '**Do:** '
-                : tagName === 'Dont'
-                  ? "**Don't:** "
-                  : tagName === 'Danger'
-                    ? '**Danger:** '
-                    : '';
-            out += rendered ? `${prefix}${rendered}` : '';
-            i = closeIdx + closeTag.length;
-            continue;
-          }
-        }
-      }
-    }
-    out += input[i];
-    i++;
-  }
-  return out;
-}
-
-function mdxToMarkdown(source) {
-  const fences = [];
-  let s = source.replace(/^([ \t]*`{3,})[\s\S]*?^[ \t]*\1/gm, (block) => {
-    const token = `\u0000FENCE_${fences.length}\u0000`;
-    fences.push(block);
-    return token;
-  });
-  s = s.replace(/^import\s[\s\S]*?;\s*(?:\/\/[^\n]*)?$/gm, '');
-  s = s.replace(/^export\s+const\s+\w+\s*=\s*\([\s\S]*?\n\);\s*$/gm, '');
-  s = s.replace(/\{\/\*[\s\S]*?\*\/\}/g, '');
-
-  const inlineCode = [];
-  s = s.replace(/(`+)([^\n]*?)\1/g, (span) => {
-    const token = `\u0000CODE_${inlineCode.length}\u0000`;
-    inlineCode.push(span);
-    return token;
-  });
-
-  s = stripOrConvertJsxComponents(s);
-  s = s.replace(/\(\?path=\/docs\/([^)]+)\)/g, '(/?path=/docs/$1)');
-
-  s = s.replace(/\u0000CODE_(\d+)\u0000/g, (_m, idx) => inlineCode[Number(idx)]);
-  s = s.replace(/`src\/tokens\//g, '`packages/css/tokens/');
-  s = s.replace(/\u0000FENCE_(\d+)\u0000/g, (_m, idx) => fences[Number(idx)]);
-  s = s.replace(/\n{3,}/g, '\n\n').trim();
-  return s;
-}
 
 function loadSection({ title, path: relPath, kind }) {
   const abs = join(root, relPath);
@@ -314,120 +152,14 @@ function loadSection({ title, path: relPath, kind }) {
   return [`## ${title}`, '', `_Source: \`${relPath}\`_`, '', body].join('\n');
 }
 
-function walkMdx(dir, acc = []) {
-  if (!existsSync(dir)) return acc;
-  for (const name of readdirSync(dir, { withFileTypes: true })) {
-    const p = join(dir, name.name);
-    if (name.isDirectory()) walkMdx(p, acc);
-    else if (name.name.endsWith('.mdx')) acc.push(p);
-  }
-  return acc;
-}
-
-function firstMarkdownSection(md, heading) {
-  const re = new RegExp(`^## ${heading}\\s*$`, 'im');
-  const start = md.search(re);
-  if (start < 0) return '';
-  const after = md.slice(start).replace(/^##[^\n]*\n+/, '');
-  const next = after.search(/^##\s/m);
-  const body = (next < 0 ? after : after.slice(0, next)).trim();
-  const rawPara = body.split(/\n\n/)[0] || '';
-  const inlineCode = [];
-  const protectedPara = rawPara.replace(/(`+)([^\n]*?)\1/g, (span) => {
-    const token = `\u0000CODE_${inlineCode.length}\u0000`;
-    inlineCode.push(span);
-    return token;
-  });
-  const cleaned = protectedPara
-    .replace(/<[^>]+>/g, '')
-    .replace(/\s+/g, ' ')
-    .replace(/\u0000CODE_(\d+)\u0000/g, (_m, idx) => inlineCode[Number(idx)])
-    .trim();
-  return cleaned || '';
-}
-
-function extractApiTables(md) {
-  const withoutFences = md.replace(/^([ \t]*`{3,})[\s\S]*?^[ \t]*\1/gm, '');
-  const blocks = [];
-  let pendingHeading = '';
-  let skipSubsection = false;
-  let currentTable = [];
-
-  const flushTable = () => {
-    if (currentTable.length >= 2) {
-      blocks.push({ heading: pendingHeading, table: currentTable.join('\n') });
-    }
-    currentTable = [];
-  };
-
-  for (const rawLine of withoutFences.split('\n')) {
-    const line = rawLine.trimEnd();
-    const h3 = line.match(/^###\s+(.+)$/);
-    if (h3) {
-      flushTable();
-      const label = h3[1].trim();
-      skipSubsection = /^(?:CSS classes|Type definitions|Public CSS override tokens)\b/i.test(label);
-      pendingHeading = skipSubsection || /story args/i.test(label) ? '' : label;
-      continue;
-    }
-    if (skipSubsection) continue;
-    if (line.startsWith('|')) {
-      currentTable.push(line);
-    } else if (currentTable.length > 0) {
-      flushTable();
-      pendingHeading = '';
-    }
-  }
-  flushTable();
-
-  if (blocks.length === 0) return '';
-  if (blocks.length === 1) return blocks[0].table;
-  return blocks
-    .map((b) => (b.heading ? `#### ${b.heading}\n\n${b.table}` : b.table))
-    .join('\n\n');
-}
-
-function sanitizeStoryId(title) {
-  return title
-    .toLowerCase()
-    .replace(/[^a-z0-9]/g, '-')
-    .replace(/-+/g, '-')
-    .replace(/^-|-$/g, '');
-}
-
-function storybookDocsPath(absPath, rawMdx = '') {
-  const titleMatch = rawMdx.match(/<Meta\s+title=['"]([^'"]+)['"]/);
-  if (titleMatch) {
-    return `/?path=/docs/${sanitizeStoryId(titleMatch[1])}--docs`;
-  }
-  const importMatch = rawMdx.match(/import\s+\*\s+as\s+\w+\s+from\s+['"]([^'"]+)['"]/);
-  if (importMatch) {
-    const storyPath = join(dirname(absPath), `${importMatch[1]}.ts`);
-    if (existsSync(storyPath)) {
-      const storyRaw = readFileSync(storyPath, 'utf8');
-      const metaIdx = storyRaw.indexOf('const meta');
-      const chunk = metaIdx >= 0 ? storyRaw.slice(metaIdx) : storyRaw;
-      const storyTitle = chunk.match(/title:\s*['"]((?:Core|Domain|Foundations)\/[^'"]+)['"]/);
-      if (storyTitle) {
-        return `/?path=/docs/${sanitizeStoryId(storyTitle[1])}--docs`;
-      }
-    }
-  }
-  const rel = relative(join(root, 'apps/storybook/src'), absPath).replace(/\\/g, '/');
-  const parts = rel.split('/');
-  const base = parts.pop().replace(/\.mdx$/, '');
-  if (parts.length === 0 || parts[parts.length - 1].toLowerCase() !== base.toLowerCase()) {
-    parts.push(base);
-  }
-  return `/?path=/docs/${sanitizeStoryId(parts.join('/'))}--docs`;
-}
-
 function extractComponentIndex() {
   const dirs = [
     join(root, 'apps/storybook/src/core'),
     join(root, 'apps/storybook/src/domain'),
   ];
-  const files = dirs.flatMap((d) => walkMdx(d)).filter((p) => !SKIP_COMPONENT_MDX.has(p.split(/[/\\]/).pop()));
+  const files = dirs
+    .flatMap((d) => walkFiles(d, '.mdx'))
+    .filter((p) => !SKIP_COMPONENT_MDX.has(p.split(/[/\\]/).pop()));
   files.sort();
   const entries = [];
   for (const abs of files) {
@@ -445,7 +177,7 @@ function extractComponentIndex() {
       apiChunk = nextH2 < 0 ? afterApi : afterApi.slice(0, nextH2);
     }
     const table = extractApiTables(apiChunk);
-    const docs = storybookDocsPath(abs, raw);
+    const docs = storybookDocsPath(root, abs, raw);
     const bits = [`### ${title}`, '', `_Source: \`${rel}\` · [Storybook](${docs})_`, ''];
     if (why) bits.push(`**Why:** ${why}`, '');
     if (when) bits.push(`**When:** ${when}`, '');
@@ -470,7 +202,7 @@ function buildLlmsFull() {
     '',
     `> Generated by \`scripts/generate-llms.mjs\` on ${generated}. Do not edit by hand — update the sources and run \`npm run generate:llms\`.`,
     '',
-    'When Storybook is running, this file is also served at `/llms-full.txt`.',
+    'When Storybook is running, this file is also served at `/llms-full.txt`. Each published npm package (`@eevenkoto/css`, `@eevenkoto/core`, `@eevenkoto/html`, `@eevenkoto/react`, `@eevenkoto/vue`, `@eevenkoto/astro`) also ships its own offline, framework-tailored `llms.txt` and `docs/*.md` directly inside `node_modules/@eevenkoto/<pkg>/`.',
     '',
     '## Sources',
     '',
@@ -490,7 +222,7 @@ function buildLlmsFull() {
     '',
     '# Component index',
     '',
-    'Short Why/When plus the first API table from each Storybook MDX. Full docs stay in Storybook.',
+    'Short Why/When plus the API tables from each Storybook MDX. Full framework-tailored docs ship inside each npm package (`docs/components.md`) and live in Storybook.',
     '',
     extractComponentIndex(),
     '',
@@ -507,11 +239,12 @@ function buildLlmsTxt() {
 
 ## Using the system
 
-- [llms-full.txt](/llms-full.txt): generated one-shot body (package READMEs + Tokens + Typography + Packages + Consumer Migration Guides)
+- **Installed npm packages (offline, version-locked):** Every \`@eevenkoto/*\` package ships \`llms.txt\` + \`docs/*.md\` inside \`node_modules/@eevenkoto/<pkg>/\` (e.g. \`node_modules/@eevenkoto/astro/llms.txt\`, \`node_modules/@eevenkoto/css/llms.txt\`)
+- [llms-full.txt](/llms-full.txt): generated one-shot body (package READMEs + Tokens + Typography + Packages + Composition Recipes + Consumer Migration Guides)
 - [@eevenkoto/css README](/?path=/docs/foundations-packages--docs): install narrative, theming, and consume/never rules
 - [Tokens catalog](/?path=/docs/foundations-tokens--docs): live swatches, typography, spacing, motion, layering, and icons in Storybook
 - [Typography](/?path=/docs/foundations-typography--docs): semantic type roles and line heights
-- [Composition recipes](/?path=/docs/foundations-composition-recipes--docs): status banner, readiness legend, adventure meta card, swatch tray, version comparison
+- [Composition recipes](/?path=/docs/foundations-composition-recipes--docs): status banner, readiness legend, adventure meta card, highlight tiles, swatch tray, version comparison
 
 ## Authoring in this repo
 
@@ -553,3 +286,5 @@ writeBoth('llms.txt', llmsTxt);
 
 copyFileSync(join(root, 'AGENTS.md'), join(publicDir, 'AGENTS.md'));
 console.log(`wrote ${relative(root, join(publicDir, 'AGENTS.md'))}`);
+
+generatePackageDocs(root);

@@ -101,4 +101,30 @@ describe('Spacing & vertical rhythm architecture', () => {
     expect(tooltipCardCss).toContain('letter-spacing: 0.015em;');
     expect(tooltipCardCss).toContain('--eevenkoto-popover-radius: 0;');
   });
+
+  it('gives MapFrame, MapPin, MapRail, and MapExplorer 1920s cartographic framing with zero pill radius', () => {
+    const mapFrameCss = readCss('domain/molecules/map-frame.css');
+    const mapPinCss = readCss('domain/atoms/map-pin.css');
+    const mapRailCss = readCss('domain/molecules/map-rail.css');
+    const mapExplorerCss = readCss('domain/organisms/map-explorer.css');
+    const chipCss = readCss('core/atoms/chip.css');
+
+    for (const css of [mapFrameCss, mapPinCss, mapRailCss, mapExplorerCss]) {
+      expect(css).not.toContain('--eevenkoto-radius-full');
+    }
+
+    expect(mapFrameCss).toContain('--_eevenkoto-map-frame-radius: var(--eevenkoto-map-frame-radius, 0);');
+    expect(mapFrameCss).toContain('corner-shape: scoop;');
+    expect(mapPinCss).toContain('corner-shape: scoop;');
+    expect(mapPinCss).toContain("data-label-dir='right'");
+    expect(mapPinCss).toContain("data-label-dir='left'");
+    expect(mapPinCss).toContain("data-label-dir='bottom'");
+    expect(mapPinCss).toContain("data-priority='primary'");
+    expect(mapPinCss).toContain('.eevenkoto-map-pin--shape-route');
+    expect(mapPinCss).not.toContain('translateY(-0.2');
+    expect(mapRailCss).toContain('corner-shape: scoop;');
+    expect(mapRailCss).toContain('z-index: var(--eevenkoto-z-overlay);');
+    expect(mapExplorerCss).toContain('repeating-linear-gradient');
+    expect(chipCss).toContain(".eevenkoto-chip[aria-pressed='true']");
+  });
 });

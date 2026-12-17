@@ -1,15 +1,19 @@
 {
   "name": "@eevenkoto/css",
-  "version": "0.15.0",
+  "version": "0.17.0",
   "description": "Eevenkoto design system tokens and component CSS",
   "type": "module",
   "files": [
     "*.css",
     "tokens",
     "core",
-    "domain"
+    "domain",
+    "llms.txt",
+    "docs"
   ],
   "exports": {
+    "./llms.txt": "./llms.txt",
+    "./docs/*": "./docs/*",
     "./styles.css": "./styles.css",
     "./tokens.css": "./tokens/tokens.css",
     "./primitive-tokens.css": "./tokens/primitive-tokens.css",
@@ -81,6 +85,9 @@
     "./npc-card.css": "./domain/molecules/npc-card.css",
     "./npc-card-grid.css": "./domain/organisms/npc-card-grid.css",
     "./map-frame.css": "./domain/molecules/map-frame.css",
+    "./map-pin.css": "./domain/atoms/map-pin.css",
+    "./map-rail.css": "./domain/molecules/map-rail.css",
+    "./map-explorer.css": "./domain/organisms/map-explorer.css",
     "./content-gate.css": "./domain/organisms/content-gate.css"
   },
   "license": "ISC",
